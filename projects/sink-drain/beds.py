@@ -1,6 +1,6 @@
 """Pack the release pieces onto 255 mm beds and write one 3MF per bed, plus a
 Bambu Studio / Orca project 3MF with one plate per bed
-(python projects/sink-drain/beds.py [version], after the per-piece builds)."""
+(projects/sink-drain/release.sh runs it after exporting every piece)."""
 import math
 import sys
 import zipfile
@@ -8,20 +8,20 @@ from pathlib import Path
 
 import trimesh
 
-BED, GAP = 255.0, 6.0
+BED, GAP = 255.0, 12.0
 # Bambu Studio lays plates out in a grid, ceil(sqrt(n)) columns, each plate
 # (bed width x 1.2) from the last; its beds are 256 mm.
 PLATE_STRIDE = 256 * 1.2
 OUT = Path(__file__).parent / "out"
 PRINT = Path(__file__).parent / "print"
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "v6"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "v11"
 
 # Each bed: pieces placed left to right; a [list] is a column stacked front to back.
+# Every piece stands on an edge, so sloping surfaces print as smooth walls.
 BEDS = [
-    ["plate-0", "left-1"],
-    ["plate-1", "left-0"],
-    ["plate-2", ["plinth-0", "plinth-1"]],
-    ["right--1"],
+    ["sill-0@45"],
+    ["sill-1@45"],
+    ["strip-0", "strip-1", "strip-2", ["plinth-0", "plinth-1"]],
 ]
 # PETG process settings, written per object (Bambu Studio / Orca read these
 # as object overrides). Every piece: 0.2 mm layers, 3 walls, 15 % gyroid,
@@ -30,34 +30,29 @@ COMMON = {"layer_height": "0.2", "wall_loops": "3", "top_shell_layers": "5", "bo
           "sparse_infill_density": "15%", "sparse_infill_pattern": "gyroid", "enable_support": "0",
           "seam_position": "aligned"}
 SETTINGS = {
-    # Big flat footprint: no brim needed.
-    "plate": {"brim_type": "no_brim"},
-    # Long solid blocks: a small brim stops the ends lifting. The spout-end
-    # piece's only bridge is the 10 mm rim notch under the spout.
-    "left": {"brim_type": "outer_only", "brim_width": "3", "thick_bridges": "1", "bridge_speed": "25"},
-    # Long and flat on the bed.
-    "right": {"brim_type": "outer_only", "brim_width": "5"},
-    # Stands on its top plate.
-    "plinth": {"brim_type": "outer_only", "brim_width": "3"},
+    # 128 mm tall on a moving bed (A1): brim, and calm outer walls.
+    "sill": {"brim_type": "outer_only", "brim_width": "3", "outer_wall_speed": "100", "sparse_infill_density": "10%"},
+    "strip": {"brim_type": "outer_only", "brim_width": "3", "outer_wall_speed": "100"},
+    # Stands on a 2.4 mm wide edge.
+    "tap": {"brim_type": "outer_only", "brim_width": "5", "outer_wall_speed": "60"},
 }
 # Filament settings live in the filament preset, not per object, so they go
 # in the project description.
 DESCRIPTION = ("PETG. Nozzle 240 C (245 C first layer), bed 75 C on textured PEI (use glue stick on smooth PEI), "
                "part fan 30-40 %, overhang/bridge fan 90 %, max volumetric speed 12 mm3/s, "
                "dry the filament (65 C, 4-6 h) if it has been open. Per-object process settings are set in this file: "
-               "0.2 mm layers, 3 walls, 5 top / 4 bottom layers, 15 % gyroid, no supports; brims on the aprons, "
-               "plinth halves and the right piece; thick bridges at 25 mm/s for the rim notch under the spout.")
+               "0.2 mm layers, 3 walls, 5 top / 4 bottom layers, 15 % gyroid (sill 10 %), no supports, brim on every piece, "
+               "outer walls at 60-100 mm/s because the pieces stand tall. Keep the pieces standing as placed.")
 
-NAMES = {"plate-0": "plate-1", "plate-1": "plate-2", "plate-2": "plate-3",
-         "left-0": "apron-spout-end-with-spout", "left-1": "apron-wall-end", "right--1": "right",
-         "plinth-0": "plinth-back", "plinth-1": "plinth-front",
-         "ts-left": "test-apron-spout-end", "ts-right": "test-right-start"}
+NAMES = {"sill-0": "sill-left", "sill-1": "sill-right", "strip-0": "strip-left", "strip-1": "strip-chute",
+         "strip-2": "strip-right", "plinth-0": "tap-cover-back", "plinth-1": "tap-cover-front",
+         "ts-sill": "test-sill", "ts-chute": "test-strip-chute", "ts-right": "test-strip-right"}
 
 
 def load(key):
     """key, optionally with @degrees to turn the piece about z."""
     key, _, turn = key.partition("@")
-    m = trimesh.load(OUT / f"model-{key}.stl")
+    m = trimesh.load(OUT / f"p-{key}.stl")
     if turn:
         m.apply_transform(trimesh.transformations.rotation_matrix(math.radians(float(turn)), [0, 0, 1]))
     m.apply_translation(-m.bounds[0])
@@ -79,8 +74,8 @@ def layout(bed):
     # Centre the group on the bed and check it fits.
     lo = min(m.bounds[0][0] for _, m in placed), min(m.bounds[0][1] for _, m in placed)
     hi = max(m.bounds[1][0] for _, m in placed), max(m.bounds[1][1] for _, m in placed)
-    # Room for a 5 mm brim all round.
-    assert hi[0] - lo[0] <= BED - 10 and hi[1] - lo[1] <= BED - 10, f"bed overflows: {hi[0] - lo[0]:.1f} x {hi[1] - lo[1]:.1f}"
+    # Room for a 3 mm brim all round (4.3 mm at a corner turned 45 degrees).
+    assert hi[0] - lo[0] <= BED - 9 and hi[1] - lo[1] <= BED - 9, f"bed overflows: {hi[0] - lo[0]:.1f} x {hi[1] - lo[1]:.1f}"
     shift = [(BED - (hi[0] - lo[0])) / 2 - lo[0], (BED - (hi[1] - lo[1])) / 2 - lo[1], 0]
     for _, m in placed:
         m.apply_translation(shift)
@@ -106,7 +101,7 @@ def write_project(path, plates):
             oid += 1
             objects.append(f'<object id="{oid}" type="model" name="{name}">{_mesh_xml(m)}</object>')
             items.append(f'<item objectid="{oid}" transform="1 0 0 0 1 0 0 0 1 {ox:.3f} {oy:.3f} 0" printable="1"/>')
-            kind = next(k for k in SETTINGS if f"-{k}" in name or (k == "left" and "-apron" in name))
+            kind = next(k for k in SETTINGS if f"-{k}" in name)
             opts = "".join(f'<metadata key="{k}" value="{v}"/>' for k, v in {**COMMON, **SETTINGS[kind]}.items())
             settings.append(f'<object id="{oid}"><metadata key="name" value="{name}"/>'
                             f'<metadata key="extruder" value="1"/>{opts}'
@@ -148,9 +143,9 @@ for i, bed in enumerate(BEDS, 1):
     print(f"bed {i}: {', '.join(NAMES[k] for k, _ in placed)}  ({size[0]:.0f} x {size[1]:.0f} mm) -> {path.name}")
 write_project(PRINT / f"sink-drain-{VERSION}-all-beds.3mf", plates)
 
-# Test slices round the spout (30 mm of the spout-end apron with the collector
-# and spout, and the right piece's first 30 mm with its tongue) on one bed.
-placed, size = layout([["ts-left"], ["ts-right"]])
+# Test slices: the chute end of the strip, the start of the right strip piece
+# (their join) and a slice of the sill cover that sits above them.
+placed, size = layout([["ts-chute"], ["ts-right"], ["ts-sill"]])
 write_project(PRINT / f"sink-drain-{VERSION}-test-slice.3mf", [[(f"sink-drain-{VERSION}-{NAMES[k]}", m) for k, m in placed]])
 print(f"test slice ({size[0]:.0f} x {size[1]:.0f} mm) -> sink-drain-{VERSION}-test-slice.3mf")
 print(f"all, one plate per bed -> sink-drain-{VERSION}-all-beds.3mf")

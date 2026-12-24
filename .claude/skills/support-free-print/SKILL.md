@@ -46,6 +46,16 @@ the standard `iso` view looks down through the ghost desk or shelf, and
 - **Openings for cables or fingers**: cut them in a wall, from the roof
   down (the roof bridges over the opening), never into the roof.
 
+- **Shallow slopes that carry water** (`projects/sink-drain`): printed lying
+  down, a 3° floor becomes 0.2 mm steps about 4 mm long that hold water. Stand
+  a long part on its back edge instead: gutters, grooves and falls become
+  near-vertical walls, smooth along the flow. A 315 mm part then also fits a
+  255 mm bed on the diagonal, and thin lap tongues start on the bed, so a
+  join costs 1.5 mm of fall instead of 3. Ramp anything that starts above
+  the bed at 60°, and add a brim (tall parts sway on a moving bed).
+- **Gutters**: keep the sink-side crest below the back upstand everywhere,
+  so an overflow goes the right way. Check it at the high end too.
+
 ## Before you hand it over
 
 1. `model-bed.png`: no face hangs in the air apart from bridges you meant.

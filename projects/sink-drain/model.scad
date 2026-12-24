@@ -1,406 +1,310 @@
-// Sink drain: loose-fitting pieces that send every drop from the window sill
-// into the sink.
-//   plate  - ribbed cover on the sill; level rib tops, grooves falling toward
-//            the sink, drips off its nose just past the sill edge (3 pieces).
-//   left   - apron on the 40 mm strip from the left wall to the spout: a
-//            gutter along the riser catches the plate's drips and runs to
-//            the collector, and the rest slopes into the sink over the rim.
-//            The spout-end piece carries the collector and the spout reaching
-//            out over the left bowl beside the tap (2 pieces).
-//   right  - the same apron from the mullion, gutter falling to the
-//            collector; under the plinth its top falls back into the gutter
-//            (1 piece).
-//   plinth - cover round the tap base; drains into the spout and onto the
-//            right piece (2 halves, so they can go on round the tap body).
+// Sink drain v11: loose pieces that send every drop from the window sill into
+// the sink.
+//   sill   - ribbed cover on the sill (2 pieces, standing-seam join)
+//   strip  - cover on the 40 mm strip: a gutter along the sill face, a crest,
+//            then a slope over the sink's edge. 0 = wall end, 1 = middle with
+//            the collector and chute, 2 = right end
+//   plinth - roof round the tap base, falling into the chute (2 halves)
 //
-// Installed frame: x = toward the sink, x=0 at the sill's front face (the
-// sill is at x<0); y = along the window from the left wall; z = up, z=0 on
-// the sill top (the steel strip is at z=-riser_drop).
+// Everything prints standing on an edge, so every surface water runs over is
+// a near-vertical wall in the print: smooth along the flow, no stair-steps,
+// and no overhang flatter than 60 degrees.
+//
+// Installed frame: x = toward the sink, x=0 at the sill's front face; y =
+// along the window from the left wall; z = up, z=0 on the sill top.
 use <../../lib/makeit.scad>
 
 /* [Measured] */
 sill_length = 630;     // photo annotation: left wall to the window mullion
-sill_depth = 120;      // user: window frame to the sill's front edge, both sides
-riser_drop = 30;       // photo annotation: sill top down to the steel strip
-strip_width = 40;      // user: sill front face to the bowl edge, flat steel
-rim_h = 3;             // user: bowl rim height above the strip
-spout_y = 380;         // user: left edge of the spout, from the left wall
+sill_depth = 120;      // user: window frame to the sill's front edge
+riser_drop = 30;       // photo annotation: sill top down to the strip
+strip_width = 40;      // user: sill face to the sink's edge; base width confirmed by the v7 test print
+rim_h = 3;             // user: sink edge above the strip
+spout_y = 380;         // user: left edge of the chute, from the left wall
 spout_reach = 100;     // user: at least this far out from the sill face
-tap_gap = 55;          // user: sill front face to the tap base
+tap_gap = 55;          // user: sill face to the tap base
 tap_base_d = 50;       // user sketch
 tap_base_h = 6;        // user sketch
 tap_body_d = 43;       // user sketch
 tap_body_h = 100;      // user sketch
-tap_y = 395 + 25;      // user: tap's left-most point 395 from the left wall
+tap_left = 395;        // user: tap's left-most point from the left wall
 
 /* [Design] */
-plate_rise = 10;       // user: back edge this much above the front
-plate_min = 3;         // floor thickness at the nose
-nose = 8;              // plate overhang past the sill edge
-rib_count = 30;        // ribs along the plate (one more than this, ends included)
-rib_fill = 0.5;        // rib width / pitch (reference STL: 10 mm ribs, 10 mm grooves)
-rib_h = 4;             // above the groove floor at the back; rib tops are level
-end_wall_h = 4;        // end walls at the outer ends, above the plate or apron top
-drip_w = 2;            // groove under the nose so drips let go at the edge
-drip_d = 1.2;
-lift_angle = 60;       // apron underside and drip groove sides, from horizontal: no slicer overhang
+front_raise = 6;       // user (v11): sill cover's front edge raised this much
+nose = 8;              // sill cover overhang past the sill's face
+nose_t = 3;            // its thickness
+groove_fall = 3.5;     // sill grooves, toward the sink (deg)
+rib_count = 30;        // rib pitches along the sill
+rib_h = 4;             // rib height at the back; tops are level
+end_wall_h = 4;        // sill end walls above the rib tops
+end_wall_t = 2;
 wall_t = 1.6;
-floor_t = 1.6;
-gutter_w = 10;         // gutter along the riser, under the plate's drip line
-ridge_w = 1.6;         // wall between the gutter and the front slope
-ridge_h = 3;           // ridge above the wall-end gutter floor
-front_fall = 8;        // front slope, toward the sink (°)
-apron_over = 3;        // front edge past the bowl edge
-apron_t = 2;           // apron thickness at its front edge
-upstand_h = 1.5;       // back upstand above the gutter's high end
-end_h = 3;             // end walls above the front slope
-cross_back = 4;        // right piece under the plinth: top falls back to the gutter (°)
-spout_fall = 1.5;      // spout floor, out over the bowl (°)
-spout_wall_h = 5;      // spout walls above the collector floor
-chan_w_spout = 10.4;   // spout inside width: fits between 380 and the tap at 395
-rim_room = 0.5;        // clearance over the rim
-notch = [36, 50];      // spout underside clears the rim between these x (60° sides)
-lap = 1;               // tongues reach this far past each joint gap, into the next gutter downstream
-lap_t = 1;             // tongue thickness at its tip
-weir = 0.5;            // collector floor rises this much to its open left end
-tap_room = 1;          // clearance round the tap
-plinth_right = 10;     // plinth reaches this far right of the tap base
-plinth_front = 5;      // and this far in front of it
-plinth_back = 36;      // back edge, over the right piece so it drips onto it
-plinth_t = 2;          // top plate
-plinth_fall_y = 3;     // top falls toward the spout (°)
-plinth_fall_x = 1.5;   // and toward the sill (°)
-plinth_lip = 6;        // front half laps this far over the back half
+g_high = 3.2;          // gutter floor at both outer ends
+upstand_top = 4.7;     // back upstand, level all along
+spill = 0.8;           // crest at least this far below the upstand
+crest_x = 16.5;        // crest between the gutter and the front slope
+crest_h = 3;           // crest above the gutter floor
+lip_x = 60;            // user (v11): front lip this far from the sill face, 20 past the sink's edge
+front_x = 45;          // same, beside the tap
+lip_room = 2;          // the long lip starts this far right of the tap cover
+front_t = 3.2;         // thickness there
+base_x = 39;           // block that fills the strip ends here
+rim_room = 0.5;        // clearance over the sink's edge
+lap = 8;               // each join: upstream piece laps this far over the next
+lap_t = 1.2;           // tongue thickness
+yj1 = 232;             // left join
+chute_in = 14;         // chute inside width
+chute_fall = 3;        // (deg)
+chute_t = 1.6;         // chute floor
+chute_wall = 7;        // chute walls above its floor
+chute_out = 102;       // chute tip
+chute_left = 20;       // user (v11): tip swings this far left
+chute_dip = 70;        // chute underside stays above the steel up to here
+pl_t = 2.4;            // plinth roof
+pl_fall = 5;           // roof fall toward the chute (deg)
+pl_back = 18;          // roof back edge, just past the strip's crest: nothing runs under it
+pl_front = 4;          // past the tap base, front and right
+pl_side = 6;
+pl_lap = 6;
 
 /* [Print] */
-piece = "all";         // "plate" | "left" | "right" | "plinth" | "all"
-bed = 255;             // user: 255 x 255 x 255
-diag_angle = 57;       // for pieces longer than the bed
-plate_segments = 3;
-clearance = 0.3;       // per side: off the riser, the wall, the mullion and between pieces
-test_slice = 0;        // >0: only the first N mm of the piece
-segment = -1;          // plate: which third; left: 0 = by the spout, 1 = by the wall;
-                       // plinth: 0 = back half, 1 = front half; -1 = all
-orient = "installed";  // "print": plate and strip pieces flat, plinth upside down
+piece = "all";         // "sill" | "strip" | "plinth" | "all"
+segment = -1;          // -1 = every segment of the piece
+bed = 255;             // user
+clearance = 0.3;
+clip = [-1, 1000];     // test slices: keep only this y range
+orient = "installed";  // "print": standing on the back edge (front half of the plinth: front edge)
 
 z0 = -riser_drop;
-big = 60;
-
-// Plate
-plate_len = sill_length - 2 * clearance;
-xb = -(sill_depth - clearance);      // back edge, at the window frame
-plate_fall = atan(plate_rise / (nose - xb));
-function plate_top(x) = plate_min + (nose - x) * tan(plate_fall);
-pitch = plate_len / rib_count;
-// Rib tops are level (0°) so things stand on them; the grooves between still fall.
-rib_top = plate_top(xb) + rib_h;
-
-// Strip pieces share these x positions.
-xg0 = clearance;                     // back face, against the riser
-x_in = xg0 + wall_t;                 // inside of the upstand
-x_g = x_in + gutter_w;               // front of the gutter
-x_s = x_g + ridge_w;                 // front slope starts here
-xa1 = strip_width + apron_over;      // front edge, over the bowl
-// Underside: flat on the strip, then lifts at lift_angle to clear the rim.
-xr0 = strip_width - (rim_h + rim_room) / tan(lift_angle);
-function lift(x) = z0 + max(0, x - xr0) * tan(lift_angle);
-tf = tan(front_fall);
-gtop = -1 - upstand_h;               // gutter floor at its high end; upstand top 1 mm under the nose
-// Lowest the front slope may start and keep apron_t at the front edge.
-f_min = lift(xa1) + apron_t + (xa1 - x_s) * tf;
-
-// Spout and collector (part of the spout-end apron), from spout_y to ys1.
-// The collector floor is as low as lets the spout floor clear the rim notch.
-notch_h = rim_h + rim_room;
-notch_top = [notch[0] + notch_h / tan(lift_angle), notch[1] - notch_h / tan(lift_angle)];
-fc = z0 + notch_h + floor_t + (notch_top[1] - x_in) * tan(spout_fall);
-function spout_floor(x) = fc - (x - x_in) * tan(spout_fall);
-spout_w_out = chan_w_spout + 2 * wall_t;
-ys1 = spout_y + spout_w_out;
-
-// Strip pieces in the installed frame: wall-end apron yl0..ya, spout-end
-// apron (with the collector and spout) yb..ys1, right piece yr0..yr1.
-yl0 = clearance;
-yj = (yl0 + ys1) / 2;
-ya = yj - clearance / 2;
-yb = yj + clearance / 2;
-yr0 = ys1 + clearance;
-yr1 = sill_length - clearance;
-// An upstream gutter sits lap_step above the next one, so its tongue (tip
-// lap_t thick, underside lifting at lift_angle) clears that floor.
-lap_step = clearance + lap * (tan(lift_angle) + 0.1) + lap_t;
-
-// Left gutter: one run from gtop at the wall to the collector floor at the
-// spout, stepping down lap_step at the joint. The ridge and front slope are
-// single surfaces across the joint; the front slope falls only as far as
-// f_min by the spout.
-gl = (gtop - lap_step - fc) / (spout_y - yl0);
-function r_left(y) = gtop - (y - yl0) * gl + ridge_h;
-f_spout = f_min + 0.2;
-fl_s = (gtop - 0.5 - f_spout) / (spout_y - yl0);
-function f_left(y) = gtop - 0.5 - (y - yl0) * fl_s;
-
-// Plinth round the tap, local y from its left edge (over the spout's right wall).
+s60 = tan(60);
+under = z0 + rim_h + rim_room;       // underside over the sink's edge
+step = lap_t + clearance;            // gutter drop at each join
+tap_y = tap_left + tap_base_d / 2;
 tap_x = tap_gap + tap_base_d / 2;
-pl_y = spout_y + wall_t + chan_w_spout - 1;
-pl_w = tap_y + tap_base_d / 2 + plinth_right - pl_y;
-pl_x1 = tap_x + tap_base_d / 2 + plinth_front;
-pl_tx = tan(plinth_fall_x);
-pl_ty = tan(plinth_fall_y);
 
-// Right piece: gutter from gtop at the mullion down to lap_step above the
-// collector's weir, where its tongue laps in. Under the plinth (to ypb) the
-// top falls back into the gutter; beyond, the front slope falls as far as
-// f_min toward the plinth.
-gr_0 = fc + weir + lap_step;
-gr = (gtop - gr_0) / (yr1 - yr0);
-function g_right(y) = gr_0 + (y - yr0) * gr;
-function band_top(x, y) = g_right(y) + (x - x_in) * tan(cross_back);
-ypb = pl_y + pl_w + 2;
-fr_s = min(gr, (gtop - 0.5 - f_spout) / (yr1 - ypb));
-function f_right(y) = gtop - 0.5 - (yr1 - y) * fr_s;
-
-// Plinth top plane, set so it rests on the spout's right wall or the right
-// piece's top, whichever is higher, and drips onto them.
-function pl_rel(x, y) = y * pl_ty + (x - plinth_back) * pl_tx;
-pl_z0 = plinth_t + max(concat(
-    [for (x = [plinth_back, spout_reach]) fc + spout_wall_h - pl_rel(x, 0)],
-    [for (x = [plinth_back, xa1], y = [yr0, pl_y + pl_w]) band_top(x, y) - pl_rel(x, y - pl_y)]));
-function plinth_top(x, y) = pl_z0 + pl_rel(x, y);
-pl_hole = tap_body_d / 2 + 0.7;
-
-assert(rib_count % plate_segments == 0, "plate joins must land on rib centres");
-assert(nose + tap_room <= tap_gap && xa1 + tap_room <= tap_gap, "plate or apron reaches the tap");
-assert(spout_y + spout_w_out + tap_room <= tap_y - tap_base_d / 2, "spout hits the tap base");
-assert(spout_reach > notch[1] + 10, "spout must reach past the bowl edge");
-assert(notch[0] < strip_width && notch[1] > strip_width + 4, "rim notch must span the rim");
-assert(nose + 1 < x_g, "ridge must stand clear of the plate's nose");
-assert(f_right(ypb) >= f_min, "right front slope too low");
-assert(g_right(ys1 - lap) - (fc + weir + clearance + lap * tan(lift_angle)) >= lap_t - 0.05, "right tongue too thin");
-assert(pl_z0 - plinth_t > z0 + tap_base_h + 2, "plinth sits on the tap base");
-
-// Profile in (x, z), extruded along y from 0 to len.
-module extrude_y(len) {
-    translate([0, len, 0]) rotate([90, 0, 0]) linear_extrude(len) children();
+// ---------- generic solids ----------
+// Skin closed profiles (equal point counts, clockwise seen from the first
+// station looking along the sweep). stations = [[p0, p1, ...], ...] in 3D.
+module skin(st) {
+    n = len(st[0]);
+    m = len(st);
+    polyhedron(points = [for (s = st) each s], faces = concat(
+        [[for (i = [0 : n - 1]) i]],
+        [[for (i = [n - 1 : -1 : 0]) (m - 1) * n + i]],
+        [for (k = [0 : m - 2], i = [0 : n - 1]) let(a = k * n + i, b = k * n + (i + 1) % n) each
+            [[a, a + n, b + n], [a, b + n, b]]]), convexity = 8);
 }
+function rev(v) = [for (i = [len(v) - 1 : -1 : 0]) v[i]];
+// Profiles below are listed counter-clockwise in (x, z); sweep along +y.
+module sweep_y(ys, prof) skin([for (y = ys) let(p = prof(y)) [for (q = rev(p)) [q[0], y, q[1]]]]);
+// Stations every few mm, so a twisted slope prints as one smooth surface.
+function fine(a, b, d = 4) = let(n = ceil((b - a) / d)) [for (i = [0 : n]) a + (b - a) * i / n];
+module extrude_y(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0, convexity = 6) children();
 
-module plate() {
-    rw = pitch * rib_fill;
-    ew = 2;
-    difference() {
-        union() {
-            extrude_y(plate_len) polygon([[xb, 0], [nose, 0], [nose, plate_top(nose)], [xb, plate_top(xb)]]);
-            // Ribs run toward the sink and stop at the sill edge, so the
-            // grooves empty across the plain nose.
-            intersection() {
-                for (k = [1 : rib_count - 1]) translate([0, k * pitch - rw / 2, 0]) extrude_y(rw)
-                    polygon([[xb, 0], [0, 0], [0, rib_top], [xb, rib_top]]);
-                translate([xb - 1, 0, -1]) cube([nose - xb + 2, plate_len, 100]);
-            }
-            // End walls, so nothing runs off the ends.
-            for (y = [0, plate_len - ew]) translate([0, y, 0]) extrude_y(ew) polygon([
-                [xb, 0], [nose, 0], [nose, rib_top + end_wall_h], [xb, rib_top + end_wall_h]]);
-        }
-        // Drip groove: a V with sides at lift_angle, so its roof needs no bridging.
-        gx = nose - 3 - drip_w / 2;
-        translate([0, -1, 0]) extrude_y(plate_len + 2)
-            polygon([[gx - (drip_d + 1) / tan(lift_angle), -1], [gx + (drip_d + 1) / tan(lift_angle), -1], [gx, drip_d]]);
+// ---------- sill cover ----------
+xb = -(sill_depth - clearance);
+function groove(x) = front_raise + nose_t + (nose - x) * tan(groove_fall);
+rib_top = groove(xb) + rib_h;
+sl0 = clearance;
+sl1 = sill_length - clearance;
+pitch = (sl1 - sl0) / rib_count;
+rib_w = pitch / 2;
+seam = (sl0 + sl1) / 2;              // lands on a rib
+lip_t = 2;
+cap_t = 2;
+drip = 0.8;
+assert(rib_count % 2 == 0, "the seam must land on a rib");
+
+module sill_slab(y0, y1, lift = 0) extrude_y(y0, y1) polygon([
+    [xb, 0], [-2, 0], [-2, front_raise], [nose - 1.2 - drip * s60, front_raise],
+    [nose - 1.2, front_raise - drip], [nose, front_raise - drip], [nose, groove(nose) + lift], [xb, groove(xb) + lift]]);
+// Everything above the groove floor + dz, up to z.
+module above_floor(y0, y1, dz, z) extrude_y(y0, y1)
+    polygon([[xb, groove(xb) + dz], [nose, groove(nose) + dz], [nose, z], [xb, z]]);
+
+module sill(seg) {
+    y0 = seg == 0 ? sl0 : seam + clearance / 2;
+    y1 = seg == 0 ? seam - clearance / 2 : sl1;
+    sill_slab(y0, y1);
+    for (k = [1 : rib_count - 1]) if (k != rib_count / 2 && (k < rib_count / 2) == (seg == 0))
+        translate([xb, sl0 + k * pitch - rib_w / 2, 1]) cube([-xb, rib_w, rib_top - 1]);
+    ye = seg == 0 ? sl0 : sl1 - end_wall_t;
+    above_floor(ye, ye + end_wall_t, -1, rib_top + end_wall_h);
+    // Standing seam: segment 0 has a lip, segment 1 a cap that hooks over it.
+    if (seg == 0) above_floor(y1 - lip_t, y1, -1, rib_top - cap_t - clearance);
+    else {
+        above_floor(y0, seam + rib_w / 2, -1, rib_top);
+        above_floor(seam - rib_w / 2, y0 - lip_t - 2 * clearance, clearance, rib_top);
+        translate([xb, seam - rib_w / 2, rib_top - cap_t]) cube([nose - xb, rib_w, cap_t]);
     }
 }
 
-// Solid over x0..x1, y0..y1, between the surfaces z = lo(x, y) and hi(x, y)
-// (planes, so every face is flat).
-module prism(x0, x1, y0, y1, lo, hi) {
-    polyhedron(
-        points = [[x0, y0, lo(x0, y0)], [x1, y0, lo(x1, y0)], [x1, y1, lo(x1, y1)], [x0, y1, lo(x0, y1)],
-                  [x0, y0, hi(x0, y0)], [x1, y0, hi(x1, y0)], [x1, y1, hi(x1, y1)], [x0, y1, hi(x0, y1)]],
-        faces = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]);
+// ---------- strip ----------
+xg0 = clearance;
+x_in = xg0 + wall_t;
+front_top = under + front_t;
+cy0 = spout_y + wall_t;              // chute inside, at the sill end
+cy1 = cy0 + chute_in;
+tc = tan(chute_fall);
+fc = under + chute_t + (chute_dip - x_in) * tc;   // collector floor
+function chute_floor(x) = fc - (x - x_in) * tc;
+kc = chute_left / (chute_out - crest_x);
+function shift(x) = max(0, x - crest_x) * kc;
+yl0 = clearance;
+yr1 = sill_length - clearance;
+yj2 = cy1 + wall_t + lap + 1.5;      // right join
+// Upstream gutter floors; the middle piece runs `step` below them.
+gl = (g_high - fc - step) / (cy0 - yl0);
+gr = (g_high - fc - step - 0.2) / (yr1 - cy1);
+function g_up(y) = y <= cy0 ? g_high - (y - yl0) * gl : y >= cy1 ? g_high - (yr1 - y) * gr
+                 : fc + step + 0.2 * (y - cy0) / (cy1 - cy0);
+// The crest stays below the upstand, so a full or blocked gutter overflows
+// into the sink and never back into the gap.
+function crest(y) = min(g_up(y) + crest_h, upstand_top - spill);
+echo(str("left gutter ", atan(gl), " deg, right ", atan(gr), " deg, rib tops ", rib_top, " mm"));
+assert(crest_h + step < (crest_x - x_in) / s60, "gutter too narrow for its 60 degree side");
+assert(atan((crest(yj1) - front_top) / (front_x - crest_x)) < 31, "left tongue underside flatter than 59 degrees");
+assert(tap_gap - front_x >= 5, "strip reaches the tap");
+assert(cy1 + wall_t - shift(tap_gap) < tap_left - 3, "chute hits the tap base");
+assert(chute_out >= spout_reach && chute_dip > strip_width);
+
+function top_pts(y, g, f, dz = 0) = let(c = crest(y) - dz)
+    [[f, front_top - dz], [crest_x, c], [crest_x - (c - g) * s60, g]];
+function foot() = [[xg0, z0], [base_x, z0], [base_x, under]];
+// Full profile with gutter floor `drop` below the upstream line.
+function prof(drop, f) = function(y) let(g = g_up(y) - drop) concat(foot(),
+    [[f - 3.5, under], [f - 3.5, under + 1], [f - 3.5 + s60, under], [f, under]],
+    top_pts(y, g, f), [[x_in, g], [x_in, upstand_top], [xg0, upstand_top]]);
+// Under a tongue: everything `step` lower and no upstand.
+function low(f) = function(y) let(g = g_up(y) - step) concat(foot(), [[f, under]], top_pts(y, g, f, step), [[xg0, g]]);
+function tongue_prof(f) = function(y) let(g = g_up(y), t = top_pts(y, g, f)) concat(
+    [[xg0, g - lap_t], [t[2][0], g - lap_t], [crest_x, t[1][1] - lap_t], [f, front_top - lap_t]],
+    t, [[x_in, g], [x_in, upstand_top], [xg0, upstand_top]]);
+endw = function(y) let(g = g_up(y), r = 1.5) concat(foot(), [[lip_x, under], [lip_x, front_top + r]],
+    [[crest_x, crest(y) + r], [crest_x - (crest(y) - g) * s60, g + r], [xg0, g + r]]);
+
+// Wedge beyond a 60 degree scarf through the upstand: the join's gap runs
+// back upstream from the gutter to the sill face. dir = flow direction.
+module scarf(y, dir) extrude_z(z0 - 1, upstand_top + 1)
+    polygon([[xg0 - 1, y - dir * (wall_t + 1) / s60], [x_in, y], [x_in, y + dir * 20], [xg0 - 1, y + dir * 20]]);
+module extrude_z(a, b) translate([0, 0, a]) linear_extrude(b - a) children();
+
+module tongue(y, dir) difference() {
+    yt = y + dir * lap;
+    sweep_y(dir > 0 ? fine(y - 0.01, yt) : fine(yt, y + 0.01), tongue_prof(dir > 0 ? lip_x : front_x));
+    scarf(yt, dir);
 }
 
-flat = function(x, u) z0;
-lifted = function(x, u) lift(x);
-
-// Apron cross-section over y0..y1: upstand, gutter floor g(y), ridge r(y),
-// front slope starting at f(y) and falling front_fall to the front edge over
-// the bowl. g, r and f are linear in y.
-module strip(y0, y1, g, r, f) {
-    fs = function(x, y) f(y) - (x - x_s) * tf;
-    prism(xg0, x_in + 0.01, y0, y1, flat, function(x, y) -1);
-    prism(x_in, x_s, y0, y1, flat, function(x, y) g(y));
-    prism(x_g, x_s, y0, y1, flat, function(x, y) r(y));
-    prism(x_s - 0.01, xr0, y0, y1, flat, fs);
-    prism(xr0, xa1, y0, y1, lifted, fs);
+// Middle piece's main run, upstand starting at the scarf after a tongue.
+module mid_run() {
+    a = yj1 + clearance;
+    b = yj2 - clearance;
+    ya = yj1 + lap + clearance;
+    yb = yj2 - lap - clearance;
+    sweep_y(fine(a, ya + 0.01), low(lip_x));
+    sweep_y(fine(yb - 0.01, b), low(front_x));
+    sweep_y(fine(ya, cy0), prof(step, lip_x));
+    sweep_y(fine(cy0 - 0.01, yb), prof(step, front_x));
+    // Upstand carried back to the scarf faces.
+    for (e = [[ya, 1], [yb, -1]]) intersection() {
+        scarf(e[0], e[1]);
+        translate([xg0, e[0] - 2, fc]) cube([wall_t, 4, upstand_top - fc]);
+    }
 }
 
-// End wall at y0..y1: 1 mm under the plate's nose over the gutter, up to the
-// ridge, and end_h above the front slope.
-module end_wall(y0, y1, r, f) {
-    prism(x_in, x_g, y0, y1, flat, function(x, y) -1);
-    prism(x_g, x_s, y0, y1, flat, function(x, y) r);
-    prism(x_s - 0.01, xr0, y0, y1, flat, function(x, y) f - (x - x_s) * tf + end_h);
-    prism(xr0, xa1, y0, y1, lifted, function(x, y) f - (x - x_s) * tf + end_h);
+function chute_top(x) = min(chute_floor(x) + chute_wall, fc + step + crest_h + (x - crest_x) / s60);
+function chute_ring(x, bot) = let(d = shift(x), f = chute_floor(x), t = chute_top(x)) [for (p = [
+    [cy0 - wall_t, bot], [cy1 + wall_t, bot], [cy1 + wall_t, t], [cy1, t], [cy1, f], [cy0, f], [cy0, t], [cy0 - wall_t, t]])
+    [x, p[0] - d, p[1]]];
+module chute() {
+    xk = crest_x + (chute_wall - step - crest_h + 1) * s60;
+    skin([for (x = [crest_x, xk, base_x]) chute_ring(x, z0)]);
+    skin([for (x = [base_x - 0.01, chute_dip, chute_out]) chute_ring(x, min(under, chute_floor(x) - chute_t))]);
+}
+module chute_inside() {
+    skin([for (x = [crest_x - 0.01, chute_out + 1]) [for (p = [[cy0, 0], [cy1, 0], [cy1, 40], [cy0, 40]])
+        [x, p[0] - shift(x), chute_floor(x) + p[1]]]]);
+    skin([for (x = [x_in, crest_x]) [for (p = [[cy0, 0], [cy1, 0], [cy1, 40], [cy0, 40]])
+        [x, p[0], chute_floor(x) + p[1]]]]);
 }
 
-// Tongue over the next gutter downstream, from y_root to y_tip. Its
-// underside sits clearance above the floor `under` at the joint (y_j) and
-// lifts at lift_angle toward the tip; its top carries on the gutter `top`.
-module tongue(y_root, y_tip, y_j, under, top) {
-    sgn = sign(y_tip - y_root);
-    prism(x_in + clearance, x_g - clearance, min(y_root, y_tip), max(y_root, y_tip),
-          function(x, y) under + clearance + (y - y_j) * sgn * tan(lift_angle), top);
-}
-
-// Left aprons in the installed frame. Seg 1 (wall end): end wall, tongue
-// over seg 0's gutter. Seg 0 (spout end): gutter into the collector, which is
-// open on the right for the right piece's tongue, and the spout.
-module apron(seg) {
-    g1 = function(y) gtop - (y - yl0) * gl;
-    g0 = function(y) g1(y) - lap_step;
-    if (seg == 1) {
-        strip(yl0, ya, g1, function(y) r_left(y), function(y) f_left(y));
-        end_wall(yl0, yl0 + wall_t, r_left(yl0), f_left(yl0));
-        tongue(ya - 0.01, yb + lap, yb, g0(yb), function(x, y) g1(y));
+module strip(seg) {
+    if (seg == 0) {
+        sweep_y(fine(yl0, yj1), prof(0, lip_x));
+        sweep_y([yl0, yl0 + wall_t], endw);
+        tongue(yj1, 1);
+    } else if (seg == 1) {
+        difference() { mid_run(); chute_inside(); }
+        chute();
     } else {
-        strip(yb, spout_y + 0.01, g0, function(y) r_left(y), function(y) f_left(y));
-        prism(xg0, x_in + 0.01, spout_y, ys1, flat, function(x, y) -1);
-        prism(x_in, x_g, spout_y, ys1, flat, function(x, y) fc);
-        // The floor rises weir toward the open end so nothing runs back out.
-        prism(x_in, x_g, ys1 - wall_t, ys1, flat, function(x, y) fc + weir * (y - ys1 + wall_t) / wall_t);
+        sweep_y(fine(yj2, py1 + lip_room + 0.01), prof(0, front_x));
+        sweep_y(fine(py1 + lip_room, yr1), prof(0, lip_x));
+        sweep_y([yr1 - wall_t, yr1], endw);
+        tongue(yj2, -1);
+    }
+}
+
+// ---------- plinth ----------
+// Roof plane parallel to the chute's right wall top, which it rests on; the
+// right skirt stands on the steel (rim_h above the strip).
+steel = z0 + rim_h;
+ky = tan(pl_fall);
+kx = -tc + ky * kc;
+px1 = tap_gap + tap_base_d + pl_front;
+py1 = tap_left + tap_base_d + pl_side;
+function pl_left(x) = cy1 - 1.5 - shift(x);
+function pl_low(x, y) = chute_floor(pl_back) + chute_wall + (x - pl_back) * kx + (y - (cy1 - shift(pl_back))) * ky;
+module roof(xa, xe, a = 0, b = pl_t) skin([for (x = [xa, xe]) [
+    [x, pl_left(x), pl_low(x, pl_left(x)) + a], [x, py1, pl_low(x, py1) + a],
+    [x, py1, pl_low(x, py1) + b], [x, pl_left(x), pl_low(x, pl_left(x)) + b]]]);
+module skirt(xa, xe, ya) skin([for (x = [xa, xe]) [
+    [x, ya, steel], [x, py1, steel], [x, py1, pl_low(x, py1) + 0.5], [x, ya, pl_low(x, ya) + 0.5]]]);
+module plinth(half) difference() {
+    if (half == 0) {
+        roof(pl_back, tap_x);
+        roof(tap_x - 0.01, tap_x + pl_lap, (pl_t + 0.2) / 2);
         difference() {
-            prism(x_g - 0.01, spout_reach, spout_y, ys1, flat, function(x, y) fc + spout_wall_h);
-            hull() {
-                translate([x_in, spout_y + wall_t, fc]) cube([0.01, chan_w_spout, big]);
-                translate([spout_reach + 1, spout_y + wall_t, spout_floor(spout_reach + 1)]) cube([0.01, chan_w_spout, big]);
-            }
-            // Rim notch: 60° sides, its top bridged.
-            translate([0, spout_y - 1, 0]) extrude_y(spout_w_out + 2) polygon([[notch[0], z0 - 1], [notch[1], z0 - 1],
-                [notch_top[1], z0 + notch_h], [notch_top[0], z0 + notch_h]]);
+            skirt(front_x + 1, tap_x, py1 - wall_t);
+            // The skirt grows out of the roof at 60 degrees in the print.
+            extrude_y(py1 - 5, py1 + 1) polygon([[front_x, steel - 1],
+                [front_x + 1 + (pl_low(front_x + 1, py1) - steel + 1) * s60, steel - 1], [front_x + 1, pl_low(front_x + 1, py1)], [front_x, pl_low(front_x + 1, py1)]]);
         }
+    } else {
+        roof(tap_x + pl_lap + clearance, px1);
+        roof(tap_x + clearance, tap_x + pl_lap + clearance + 0.01, 0, (pl_t - 0.2) / 2);
+        skirt(tap_x + clearance, px1, py1 - wall_t);
+        skirt(px1 - wall_t, px1, tap_left);
     }
+    translate([tap_x, tap_y, z0]) cylinder(d = tap_body_d + 1.4, h = 80, $fn = 96);
 }
 
-// Right piece in the installed frame: tongue into the collector, the band
-// under the plinth to ypb, then gutter, ridge and front slope to the mullion.
-module right_piece() {
-    tongue(yr0 + 0.01, ys1 - lap, ys1, fc + weir, function(x, y) band_top(x, y));
-    prism(xg0, x_in + 0.01, yr0, ypb + 0.01, flat, function(x, y) -1);
-    prism(x_in, xr0, yr0, ypb + 0.01, flat, function(x, y) band_top(x, y));
-    prism(xr0, xa1, yr0, ypb + 0.01, lifted, function(x, y) band_top(x, y));
-    strip(ypb, yr1, function(y) g_right(y), function(y) g_right(y) + ridge_h, function(y) f_right(y));
-    end_wall(yr1 - wall_t, yr1, g_right(yr1) + ridge_h, f_right(yr1));
-}
-
-// Region from the steel up to the plinth plane, over a rectangle in the
-// plinth's frame.
-module under_plinth(x0, x1, y0, y1, dz = 0, zb = z0) {
-    polyhedron(
-        points = [[x0, y0, zb], [x1, y0, zb], [x1, y1, zb], [x0, y1, zb],
-                  [x0, y0, plinth_top(x0, y0) + dz], [x1, y0, plinth_top(x1, y0) + dz],
-                  [x1, y1, plinth_top(x1, y1) + dz], [x0, y1, plinth_top(x0, y1) + dz]],
-        faces = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]);
-}
-
-// One half of the plinth round the tap (a one-piece ring can't pass the
-// tap's neck). It rests on the spout's right wall or the right piece and the
-// tap's base flange, and drains off its back and left edges into the spout
-// and onto the right piece. Back half: x up to the tap centre. Front half: sits 0.3 mm higher
-// and laps over the back half.
-module plinth_half(half) {
-    dz = half == 1 ? plinth_t + clearance : 0;
-    xa = half == 0 ? plinth_back : tap_x - plinth_lip;
-    xm = half == 0 ? tap_x : pl_x1;
-    ty = tap_y - pl_y;
-    ds = dz - 0.05;   // skirts and ring sit 0.05 mm into the plate: one clean solid
-    difference() {
-        union() {
-            difference() {
-                under_plinth(xa, xm, 0, pl_w, dz);
-                translate([0, 0, -plinth_t]) under_plinth(xa - 1, xm + 1, -1, pl_w + 1, dz, z0 - plinth_t - 1);
-            }
-            // Skirts to the steel: right side, front, and left beyond the spout.
-            if (half == 0) under_plinth(max(xa, xa1 + clearance), xm, pl_w - wall_t, pl_w, ds);
-            else {
-                under_plinth(tap_x, xm, pl_w - wall_t, pl_w, ds);
-                under_plinth(xm - wall_t, xm, 0, pl_w, ds);
-                under_plinth(spout_reach + clearance, xm, 0, wall_t, ds);
-            }
-            // Ring round the tap body, standing on the base flange.
-            intersection() {
-                translate([tap_x, ty, z0 + tap_base_h]) cylinder(r = pl_hole + wall_t, h = 80, $fn = 96);
-                under_plinth(half == 0 ? plinth_back : tap_x, half == 0 ? tap_x : pl_x1, 0, pl_w, ds);
-            }
-        }
-        translate([tap_x, ty, z0 - 1]) cylinder(r = pl_hole, h = 120, $fn = 96);
-    }
-}
-
-// Sill, strip, bowl rim and tap, for previews only.
+// ---------- previews and placing ----------
 module context() {
-    translate([-sill_depth, 0, z0]) cube([sill_depth, sill_length, riser_drop]);       // sill
-    translate([0, 0, z0 - 2]) cube([strip_width, sill_length, 2]);                      // steel strip
-    translate([strip_width, 0, z0 - 2]) cube([4, tap_y - tap_base_d / 2 - 10, 2 + rim_h]); // left bowl rim
-    translate([strip_width, tap_y - tap_base_d / 2 - 10, z0 - 2])
-        cube([90, sill_length - tap_y + tap_base_d / 2 + 10, 2]);                       // deck round the tap
-    translate([tap_x, tap_y, z0]) {
+    color("Gainsboro") translate([-sill_depth, 0, z0]) cube([sill_depth, sill_length, riser_drop]);
+    color("BurlyWood") translate([0, 0, z0 - 3]) cube([strip_width, sill_length, 3]);
+    color("LightSteelBlue") translate([strip_width, 0, z0 - 3]) cube([4, spout_y + 10, 3 + rim_h]);
+    color("LightSteelBlue") translate([strip_width, spout_y + 10, z0 - 3]) cube([90, sill_length - spout_y - 10, 3 + rim_h]);
+    color("Silver") translate([tap_x, tap_y, steel]) {
         cylinder(d = tap_base_d, h = tap_base_h, $fn = 72);
         cylinder(d = tap_body_d, h = tap_body_h, $fn = 72);
     }
 }
-
-// Each piece in its own frame (y from 0), and where it goes.
-function y_start(p, seg) = p == "left" ? (seg == 1 ? yl0 : yb) : p == "right" ? yr0 : p == "plinth" ? pl_y : clearance;
-function p_len(p, seg) = p == "plate" ? plate_len : p == "left" ? (seg == 1 ? ya - yl0 : ys1 - yb)
-                       : p == "right" ? yr1 - yr0 : pl_w;
-function p_list(p) = p == "left" || p == "plinth" ? (segment < 0 ? [0, 1] : [segment])
-                   : p == "plate" && segment < 0 && test_slice == 0 ? [0, 1, 2] : [segment];
-
-// Strip pieces are built in the installed frame. Their test slice is the
-// spout end (with the tongue): the last test_slice mm of the spout-end apron,
-// the first of the right piece.
-module strip_body(p, seg) {
-    y0 = y_start(p, seg);
-    len = p_len(p, seg);
-    ts0 = p == "right" ? 0 : len - test_slice;
-    if (test_slice > 0 && is_undef($section_at))
-        translate([0, -ts0, 0]) keep_y(ts0 - lap - 1, ts0 + test_slice + lap + 1) translate([0, -y0, 0]) children();
-    else print_cut(len, 0) translate([0, -y0, 0]) children();
+module body(p, s) keep_y(clip[0], clip[1]) {
+    if (p == "sill") sill(s);
+    else if (p == "strip") strip(s);
+    else plinth(s);
+}
+module print_piece(p, s) {
+    if (p == "plinth" && s == 1) translate([0, 0, px1]) rotate([0, 90, 0]) body(p, s);
+    else translate([0, 0, p == "sill" ? -xb : p == "strip" ? -xg0 : -pl_back]) rotate([0, -90, 0]) body(p, s);
 }
 
-module body(p, seg) {
-    if (p == "plate") print_cut(plate_len, test_slice, plate_segments, seg) plate();
-    else if (p == "left") strip_body(p, seg) apron(seg);
-    else if (p == "right") strip_body(p, seg) right_piece();
-    else plinth_half(seg);
-}
-
-module place(p, seg) {
-    translate([0, y_start(p, seg), 0]) children();
-}
-
-// One piece on the bed. Plate and strip pieces: flat side down. Plinth:
-// upside down on its top (both halves). A piece longer than the bed is turned to fit.
-module print_piece(p, seg) {
-    y0 = p == "plate" && test_slice == 0 && seg >= 0 ? plate_len / plate_segments * seg : 0;
-    plen = test_slice > 0 ? test_slice : p == "plate" && seg >= 0 ? plate_len / plate_segments : p_len(p, seg);
-    n = [-pl_tx, -pl_ty, 1] / norm([-pl_tx, -pl_ty, 1]);
-    if (p == "plinth")
-        translate([0, 0, n * [plinth_back, 0, pl_z0 + (seg == 1 ? plinth_t + clearance : 0)]]) rotate(a = acos(-n[2]), v = cross(n, [0, 0, -1])) body(p, seg);
-    else rotate([0, 0, plen > bed - 5 ? diag_angle : 0]) translate([0, -plen / 2, 0]) {
-        if (p == "plate") translate([0, -y0, 0]) body(p, seg);
-        else translate([0, 0, -z0]) body(p, seg);
-    }
-}
-
-pieces = piece == "all" ? ["plate", "left", "right", "plinth"] : [piece];
-
-if (orient == "print") {
-    for (i = [0 : len(pieces) - 1]) translate([i * 300, 0, 0]) {
-        p = pieces[i];
-        segs = p_list(p);
-        for (j = [0 : len(segs) - 1]) translate([j * 150, 0, 0]) print_piece(p, segs[j]);
-    }
-} else {
+todo = [for (p = piece == "all" ? ["sill", "strip", "plinth"] : [piece])
+    for (s = segment >= 0 ? [segment] : [0 : p == "strip" ? 2 : 1]) [p, s]];
+colors = [["CornflowerBlue", "SteelBlue"], ["Gold", "Orange", "Gold"], ["MediumSeaGreen", "SeaGreen"]];
+if (orient == "print")
+    for (i = [0 : len(todo) - 1]) translate([i * 60, 0, 0]) print_piece(todo[i][0], todo[i][1]);
+else {
     %context();
-    for (p = pieces) for (s = p_list(p))
-        place(p, s) body(p, s);
+    for (t = todo) color(colors[t[0] == "sill" ? 0 : t[0] == "strip" ? 1 : 2][t[1]]) body(t[0], t[1]);
 }
