@@ -53,6 +53,9 @@ the standard `iso` view looks down through the ghost desk or shelf, and
   255 mm bed on the diagonal, and thin lap tongues start on the bed, so a
   join costs 1.5 mm of fall instead of 3. Ramp anything that starts above
   the bed at 60°, and add a brim (tall parts sway on a moving bed).
+- **A single flat water face** can go face down on the bed instead: no layer
+  lines at all. Nothing may stand proud of that face, so make end walls
+  separate pieces that slide on (dovetail plus a flange over the gap).
 - **Gutters**: keep the sink-side crest below the back upstand everywhere,
   so an overflow goes the right way. Check it at the high end too.
 

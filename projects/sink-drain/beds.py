@@ -14,15 +14,17 @@ BED, GAP = 255.0, 12.0
 PLATE_STRIDE = 256 * 1.2
 OUT = Path(__file__).parent / "out"
 PRINT = Path(__file__).parent / "print"
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "v11"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "v12"
 
 # Each bed: pieces placed left to right; a [list] is a column stacked front to back.
-# Every piece stands on an edge, so sloping surfaces print as smooth walls.
+# The sill cover stands on its back edge; the strip lies on its water side.
 BEDS = [
     ["sill-0@45"],
     ["sill-1@45"],
-    ["strip-0", "strip-1", "strip-2", ["plinth-0", "plinth-1"]],
+    ["strip-0", "strip-1", "strip-2"],
 ]
+# Small pieces put in a free corner: bed index -> [(key, x, y of its corner)].
+EXTRA = {0: [("stop-0", 12, 12), ("stop-1", 180, 205)]}
 # PETG process settings, written per object (Bambu Studio / Orca read these
 # as object overrides). Every piece: 0.2 mm layers, 3 walls, 15 % gyroid,
 # no supports (nothing needs them).
@@ -32,21 +34,22 @@ COMMON = {"layer_height": "0.2", "wall_loops": "3", "top_shell_layers": "5", "bo
 SETTINGS = {
     # 128 mm tall on a moving bed (A1): brim, and calm outer walls.
     "sill": {"brim_type": "outer_only", "brim_width": "3", "outer_wall_speed": "100", "sparse_infill_density": "10%"},
-    "strip": {"brim_type": "outer_only", "brim_width": "3", "outer_wall_speed": "100"},
-    # Stands on a 2.4 mm wide edge.
-    "tap": {"brim_type": "outer_only", "brim_width": "5", "outer_wall_speed": "60"},
+    # 62 mm wide and flat on the bed.
+    "strip": {"brim_type": "no_brim"},
+    "stopper": {"brim_type": "no_brim"},
 }
 # Filament settings live in the filament preset, not per object, so they go
 # in the project description.
 DESCRIPTION = ("PETG. Nozzle 240 C (245 C first layer), bed 75 C on textured PEI (use glue stick on smooth PEI), "
                "part fan 30-40 %, overhang/bridge fan 90 %, max volumetric speed 12 mm3/s, "
                "dry the filament (65 C, 4-6 h) if it has been open. Per-object process settings are set in this file: "
-               "0.2 mm layers, 3 walls, 5 top / 4 bottom layers, 15 % gyroid (sill 10 %), no supports, brim on every piece, "
-               "outer walls at 60-100 mm/s because the pieces stand tall. Keep the pieces standing as placed.")
+               "0.2 mm layers, 3 walls, 5 top / 4 bottom layers, 15 % gyroid (sill 10 %), no supports, 3 mm brim and "
+               "100 mm/s outer walls on the sill cover, which stands tall. Keep the pieces as placed: the strip's water side is on the bed.")
 
-NAMES = {"sill-0": "sill-left", "sill-1": "sill-right", "strip-0": "strip-left", "strip-1": "strip-chute",
-         "strip-2": "strip-right", "plinth-0": "tap-cover-back", "plinth-1": "tap-cover-front",
-         "ts-sill": "test-sill", "ts-chute": "test-strip-chute", "ts-right": "test-strip-right"}
+NAMES = {"sill-0": "sill-left", "sill-1": "sill-right", "strip-0": "strip-left", "strip-1": "strip-middle",
+         "strip-2": "strip-right", "stop-0": "stopper-left", "stop-1": "stopper-right",
+         "ts-end": "test-strip-end", "ts-join-left": "test-strip-join-a", "ts-join-right": "test-strip-join-b",
+         "ts-stop": "test-stopper-left"}
 
 
 def load(key):
@@ -136,6 +139,13 @@ def write_project(path, plates):
 plates = []
 for i, bed in enumerate(BEDS, 1):
     placed, size = layout(bed)
+    for key, x, y in EXTRA.get(i - 1, []):
+        m = load(key)
+        m.apply_translation([x, y, 0])
+        assert m.bounds[1][:2].max() < BED - 4, f"{key} is off the bed"
+        for _, other in placed:
+            assert trimesh.boolean.intersection([m, other], engine="manifold").volume < 1e-6, f"{key} overlaps"
+        placed.append((key, m))
     named = [(f"sink-drain-{VERSION}-{NAMES[k]}", m) for k, m in placed]
     plates.append(named)
     path = PRINT / f"sink-drain-{VERSION}-bed-{i}.3mf"
@@ -143,9 +153,8 @@ for i, bed in enumerate(BEDS, 1):
     print(f"bed {i}: {', '.join(NAMES[k] for k, _ in placed)}  ({size[0]:.0f} x {size[1]:.0f} mm) -> {path.name}")
 write_project(PRINT / f"sink-drain-{VERSION}-all-beds.3mf", plates)
 
-# Test slices: the chute end of the strip, the start of the right strip piece
-# (their join) and a slice of the sill cover that sits above them.
-placed, size = layout([["ts-chute"], ["ts-right"], ["ts-sill"]])
+# Test pieces: the strip's left end with its stopper, and both sides of a join.
+placed, size = layout([["ts-end", "ts-stop"], ["ts-join-left", "ts-join-right"]])
 write_project(PRINT / f"sink-drain-{VERSION}-test-slice.3mf", [[(f"sink-drain-{VERSION}-{NAMES[k]}", m) for k, m in placed]])
 print(f"test slice ({size[0]:.0f} x {size[1]:.0f} mm) -> sink-drain-{VERSION}-test-slice.3mf")
 print(f"all, one plate per bed -> sink-drain-{VERSION}-all-beds.3mf")
