@@ -24,9 +24,10 @@ Design (v14, 9 pieces on 4 beds, no supports).
 - **Tap collar** (2 halves): cone round the tap body that parts the water; the
   front half runs on to the lip and closes the slot. Sits
   in the strip's hole; the slot in front is narrower than the collar, so it
-  can't slide out. Loose, no sealant (user): it diverts most of the water. In
-  simulation about 7 % of water poured straight at it stayed behind. A groove
-  under the flange is there to catch what creeps in and lead it to the front.
+  can't slide out. Loose, no sealant (user): it diverts most of the water; how
+  much creeps through the gaps is not known (the 3D view's simulation can't
+  measure it). A groove under the flange is there to catch some and lead it to
+  the front.
 - **End stoppers** (2): walls 8 mm above the strip at both ends (user), sliding
   down a dovetail over the strip's end.
 
