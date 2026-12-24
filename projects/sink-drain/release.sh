@@ -1,6 +1,6 @@
 #!/bin/sh
 # Export every piece (installed: out/i-*.stl, on the bed: out/p-*.stl), check
-# them, and write the bed 3MFs. Usage: projects/sink-drain/release.sh v14
+# them, and write the bed 3MFs. Usage: projects/sink-drain/release.sh v15
 set -e
 cd "$(dirname "$0")"
 mkdir -p out print
@@ -9,7 +9,7 @@ exp() { # name piece segment [more -D]
     n=$1 p=$2 s=$3; shift 3
     openscad -q -o "out/$n.stl" -D "piece=\"$p\"" -D "segment=$s" "$@" model.scad
 }
-for ps in "sill 0" "sill 1" "strip 0" "strip 1" "strip 2" "collar 0" "collar 1" "stop 0" "stop 1"; do
+for ps in "sill 0" "sill 1" "sill 2" "rack 0" "rack 1" "rack 2" "strip 0" "strip 1" "strip 2" "collar 0" "collar 1" "stop 0" "stop 1"; do
     p=${ps% *} s=${ps#* }
     exp "i-$p-$s" "$p" "$s" &
     exp "p-$p-$s" "$p" "$s" -D 'orient="print"' &

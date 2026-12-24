@@ -10,11 +10,14 @@ In the photo, green is the part that sits on the window sill, red is the
 apron down to the sink, sloped toward the drainage point. Diagonals inside
 each shape show the fall from the corners to the lowest point.
 
-Design (v14, 9 pieces on 4 beds, no supports).
-- **Sill cover** (2 pieces, 315 mm): level rib tops 16 mm above the sill,
-  grooves falling 3.5° to a nose over the strip, end walls at both ends.
-  Prints standing on its back edge, so the grooves have no stair-steps. The
-  one join is a standing seam.
+Design (v15, 13 pieces on 5 beds, no supports). Every surface that carries
+water across the sill and strip prints face down on the bed: no steps, no layer lines (user).
+- **Sill plate** (3 pieces, joins at 210 and 420 mm): one smooth 3.5° slope from
+  the window to a nose over the strip. Joins lap like the strip's.
+- **Rack** (3 pieces): level tops 17 mm above the sill for things to stand on. Ribs stand
+  1 mm clear of the plate on small feet; bars flush with the tops join them and water passes
+  underneath. The end pieces carry the walls that stop water at both ends.
+  Prints upside down on its level top. Lifts off, so the plate wipes clean.
 - **Strip** (3 pieces, joins at 200 and 387 mm): one flat 9° slope. Left of the
   tap it is a solid block ending 20 mm past the sink's edge, over the bowl.
   From 387 mm to the right end it runs on as a 2.6 mm plate on ribs, over the flat
@@ -31,11 +34,11 @@ Design (v14, 9 pieces on 4 beds, no supports).
 - **End stoppers** (2): walls 8 mm above the strip at both ends (user), sliding
   down a dovetail over the strip's end.
 
-Taking apart (`remove.py` checks it): sill cover right then left, stoppers, left
+Taking apart (`remove.py` checks it): racks, sill plates left to right, stoppers, left
 strip, middle strip, collar halves, all lifted by hand. Then the right strip:
 back edge up over the sill, tilted, and away from the tap toward the window. It
 needs the tap lever 40 mm clear of the steel. Fit in reverse.
-Build: `projects/sink-drain/release.sh v14` (exports, checks, 3MFs).
+Build: `projects/sink-drain/release.sh v15` (exports, checks, 3MFs).
 
 ## Inputs (in `inputs/`)
 | File | What it is |
@@ -71,7 +74,7 @@ Hand measurements win over the scan. Note which is which.
 - Material: PETG. Filament: 240 °C (245 first layer), bed 75 °C textured PEI (glue on smooth),
   fan 30-40 %, bridges/overhangs 90 %, max 12 mm³/s, dry if opened.
   Process (written per object into the 3MFs): 0.2 mm layers, 3 walls, 5/4 top/bottom, 15 % gyroid (sill
-  cover 10 %), no supports, 3 mm brim on the sill cover only, its outer walls 100 mm/s.
+  plates 10 %), no supports, 5 mm brim on the tap collar only.
 - Sloping surfaces must print flat, not stepped (user, v11).
 - Splashes from washing up must run back into the sink, never into the gap (user, v11).
 - Sits loose (user). Must clear the tap.
@@ -100,3 +103,4 @@ Hand measurements win over the scan. Note which is which.
 | 2026-12-24 | v13 | not yet | User: no water may get to the tap, it goes mouldy. v12 emptied onto the flat ledge behind and right of the tap; the strip now runs over the ledge, with a two-part collar round the tap. Slope 20.5° -> 9° to clear the tap base. Sill cover's front raised 1.5 mm. v12 files withdrawn. |
 | 2026-12-24 | v13 | not yet | User: must stay loose and come apart for cleaning, needn't be watertight. Silicone dropped; collar halves open 0.8 mm wider than the tap (was 0.1). |
 | 2026-12-24 | v14 | not yet | User away, asked to work from guesses off the drawing. Camera fitted to the photo: ledge is deeper than guessed, so the strip runs to 128 mm (was 110) and the front collar half closes the slot. v13 files withdrawn. |
+| 2026-12-24 | v15 | not yet | User: same treatment for the sill cover. Split into a smooth plate printed face down and a lift-off rack with level tops. User on the 3D direction: "Right direction". v14 files withdrawn. |

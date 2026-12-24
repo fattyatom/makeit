@@ -56,6 +56,9 @@ the standard `iso` view looks down through the ghost desk or shelf, and
 - **A single flat water face** can go face down on the bed instead: no layer
   lines at all. Nothing may stand proud of that face, so make end walls
   separate pieces that slide on (dovetail plus a flange over the gap).
+- **A draining slope with a level top** (dish rack, sill cover): make it two
+  layers. The slope prints face down; a rack of ribs prints upside down on its
+  level tops, joined by thin bars flush with them.
 - **Water round a post** (tap, pipe): run the slope past it, with a slot
   narrower than the hole, and a collar in two halves. Print the collar upside
   down: a cone 60° or steeper needs no supports. Loose fits leak a

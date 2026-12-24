@@ -8,7 +8,7 @@ import numpy as np
 import trimesh
 
 OUT = Path(__file__).parent / "out"
-KEYS = ["sill-0", "sill-1", "strip-0", "strip-1", "strip-2", "collar-0", "collar-1", "stop-0", "stop-1"]
+KEYS = ["sill-0", "sill-1", "sill-2", "rack-0", "rack-1", "rack-2", "strip-0", "strip-1", "strip-2", "collar-0", "collar-1", "stop-0", "stop-1"]
 bad = 0
 ms = {k: trimesh.load(OUT / f"i-{k}.stl") for k in KEYS}
 for k, m in ms.items():
@@ -101,7 +101,7 @@ def drain(keys, outlet_x, sources):
 if __name__ == "__main__":
     from multiprocessing import Pool
     strips = ["strip-0", "strip-1", "strip-2", "collar-0", "collar-1", "stop-0", "stop-1"]
-    jobs = [(["sill-0", "sill-1"], 7, [(-110, 20), (-110, 312)]),
+    jobs = [(["sill-0", "sill-1", "sill-2"], 7, [(-110, 20), (-110, 209), (-110, 312), (-110, 610)]),
             (strips, 44, [(5, 14), (5, 100), (5, 199), (5, 386), (5, 389), (30, 400), (30, 420), (30, 440), (52, 421), (60, 455), (112, 420), (5, 500), (5, 615)])]
     with Pool(2) as pool:
         for text in pool.starmap(drain, jobs):

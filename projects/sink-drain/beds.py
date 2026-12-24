@@ -14,13 +14,14 @@ BED, GAP = 255.0, 12.0
 PLATE_STRIDE = 256 * 1.2
 OUT = Path(__file__).parent / "out"
 PRINT = Path(__file__).parent / "print"
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "v14"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "v15"
 
 # Each bed: pieces placed left to right; a [list] is a column stacked front to back.
-# The sill cover stands on its back edge; the strip lies on its water side.
+# Plates and strip lie on their water side, the racks on their rib tops.
 BEDS = [
-    ["sill-0@45"],
-    ["sill-1@45"],
+    ["rack-0", "sill-0"],
+    ["rack-1", "sill-1"],
+    ["rack-2", "sill-2"],
     ["strip-2", ["collar-0", "collar-1"]],
     ["strip-0", "strip-1", ["stop-0@90", "stop-1@90"]],
 ]
@@ -33,8 +34,8 @@ COMMON = {"layer_height": "0.2", "wall_loops": "3", "top_shell_layers": "5", "bo
           "sparse_infill_density": "15%", "sparse_infill_pattern": "gyroid", "enable_support": "0",
           "seam_position": "aligned"}
 SETTINGS = {
-    # 128 mm tall on a moving bed (A1): brim, and calm outer walls.
-    "sill": {"brim_type": "outer_only", "brim_width": "3", "outer_wall_speed": "100", "sparse_infill_density": "10%"},
+    "sill": {"brim_type": "no_brim", "sparse_infill_density": "10%"},
+    "rack": {"brim_type": "no_brim"},
     # 62 mm wide and flat on the bed.
     "strip": {"brim_type": "no_brim"},
     "tap": {"brim_type": "outer_only", "brim_width": "5"},
@@ -45,10 +46,10 @@ SETTINGS = {
 DESCRIPTION = ("PETG. Nozzle 240 C (245 C first layer), bed 75 C on textured PEI (use glue stick on smooth PEI), "
                "part fan 30-40 %, overhang/bridge fan 90 %, max volumetric speed 12 mm3/s, "
                "dry the filament (65 C, 4-6 h) if it has been open. Per-object process settings are set in this file: "
-               "0.2 mm layers, 3 walls, 5 top / 4 bottom layers, 15 % gyroid (sill 10 %), no supports, 3 mm brim and "
-               "100 mm/s outer walls on the sill cover, which stands tall. Keep the pieces as placed: the strip's water side is on the bed.")
+               "0.2 mm layers, 3 walls, 5 top / 4 bottom layers, 15 % gyroid (sill 10 %), no supports. Keep the pieces as placed: the water sides of the plates and strip are on the bed.")
 
-NAMES = {"sill-0": "sill-left", "sill-1": "sill-right", "strip-0": "strip-left", "strip-1": "strip-middle",
+NAMES = {"sill-0": "sill-plate-left", "sill-1": "sill-plate-middle", "sill-2": "sill-plate-right",
+         "rack-0": "rack-left", "rack-1": "rack-middle", "rack-2": "rack-right", "strip-0": "strip-left", "strip-1": "strip-middle",
          "strip-2": "strip-right", "collar-0": "tap-collar-back", "collar-1": "tap-collar-front", "stop-0": "stopper-left", "stop-1": "stopper-right",
          "ts-end": "test-strip-end", "ts-join-left": "test-strip-join-a", "ts-join-right": "test-strip-join-b",
          "ts-stop": "test-stopper-left", "ts-tap": "test-strip-tap"}
@@ -64,7 +65,18 @@ def load(key):
     return m
 
 
+def rack_and_plate(rack, plate):
+    """A rack with its plate beside it. The rack's end wall sticks out past the
+    ribs, so the plate slides 3 mm along to pass it."""
+    a, b = (trimesh.load(OUT / f"p-{k}.stl") for k in (rack, plate))
+    b.apply_translation([1.0 - b.bounds[0][0], {"0": -3, "2": 3}.get(rack[-1], 0), 0])
+    assert trimesh.boolean.intersection([a, b], engine="manifold").volume < 1e-6
+    return [(rack, a), (plate, b)]
+
+
 def layout(bed):
+    if bed[0] in ("rack-0", "rack-1", "rack-2"):
+        return centre(rack_and_plate(*bed), 2.5)
     placed, x = [], 0.0
     for col in bed:
         col = col if isinstance(col, list) else [col]
@@ -76,11 +88,14 @@ def layout(bed):
             placed.append((k, m))
             y += m.extents[1] + GAP
         x += w + GAP
-    # Centre the group on the bed and check it fits.
+    return centre(placed, 4.5)
+
+
+def centre(placed, edge):
+    """Centre the group on the bed and check it fits, `edge` mm from the sides."""
     lo = min(m.bounds[0][0] for _, m in placed), min(m.bounds[0][1] for _, m in placed)
     hi = max(m.bounds[1][0] for _, m in placed), max(m.bounds[1][1] for _, m in placed)
-    # Room for a 3 mm brim all round (4.3 mm at a corner turned 45 degrees).
-    assert hi[0] - lo[0] <= BED - 9 and hi[1] - lo[1] <= BED - 9, f"bed overflows: {hi[0] - lo[0]:.1f} x {hi[1] - lo[1]:.1f}"
+    assert max(hi[0] - lo[0], hi[1] - lo[1]) <= BED - 2 * edge, f"bed overflows: {hi[0] - lo[0]:.1f} x {hi[1] - lo[1]:.1f}"
     shift = [(BED - (hi[0] - lo[0])) / 2 - lo[0], (BED - (hi[1] - lo[1])) / 2 - lo[1], 0]
     for _, m in placed:
         m.apply_translation(shift)

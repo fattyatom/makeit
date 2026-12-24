@@ -12,7 +12,7 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 
 OUT = Path(__file__).parent / "out"
-KEYS = ["sill-0", "sill-1", "stop-0", "stop-1", "strip-0", "strip-1", "collar-0", "collar-1", "strip-2"]
+KEYS = ["rack-0", "rack-1", "rack-2", "sill-0", "sill-1", "sill-2", "stop-0", "stop-1", "strip-0", "strip-1", "collar-0", "collar-1", "strip-2"]
 ms = {k: trimesh.load(OUT / f"i-{k}.stl") for k in KEYS}
 bad = 0
 
@@ -26,12 +26,12 @@ base = trimesh.creation.cylinder(radius=25, segment=[[80, 420, -27], [80, 420, -
 f = np.radians(9)
 normal, up = np.array([np.sin(f), 0, np.cos(f)]), np.array([0, 0, 1.0])
 # In this order; collar halves go up, then apart.
-pulls = {"sill-0": [up * 40], "sill-1": [up * 40], "stop-0": [normal * 40], "stop-1": [normal * 40],
+pulls = {**{k: [up * 40] for k in ("rack-0", "rack-1", "rack-2", "sill-0", "sill-1", "sill-2")},
+         "stop-0": [normal * 40], "stop-1": [normal * 40],
          "strip-0": [up * 40], "strip-1": [up * 40],
          "collar-1": [up * 6, np.array([50.0, 0, 0])], "collar-0": [up * 20, np.array([-50.0, 0, 0])]}
 left = dict(ms)
-# sill-1's cap hooks over sill-0, so it comes off first.
-for k in ["sill-1", "sill-0", "stop-0", "stop-1", "strip-0", "strip-1", "collar-1", "collar-0"]:
+for k in ["rack-0", "rack-1", "rack-2", "sill-0", "sill-1", "sill-2", "stop-0", "stop-1", "strip-0", "strip-1", "collar-1", "collar-0"]:
     m = left.pop(k).copy()
     worst = 0
     for leg in pulls[k]:
