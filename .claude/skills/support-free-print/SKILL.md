@@ -58,8 +58,9 @@ the standard `iso` view looks down through the ghost desk or shelf, and
   separate pieces that slide on (dovetail plus a flange over the gap).
 - **Water round a post** (tap, pipe): run the slope past it, with a slot
   narrower than the hole, and a collar in two halves. Print the collar upside
-  down: a cone 60° or steeper needs no supports. Loose fits leak under the
-  flange, so give it a groove for silicone.
+  down: a cone 60° or steeper needs no supports. Loose fits leak a
+  little under the flange. Check that slotted pieces can still be lifted out
+  (`projects/sink-drain/remove.py`).
 - **Gutters**: keep the sink-side crest below the back upstand everywhere,
   so an overflow goes the right way. Check it at the high end too.
 

@@ -57,7 +57,7 @@ tap_play = 0.6;        // collar to tap body, all round
 col_t = 1.8;           // collar wall in the strip's hole
 col_r = 29;            // collar's flange over the strip; covers the hole
 col_h = 8.5;           // collar height above the strip
-col_seam = 5;          // halves meet this far downhill of the tap's centre
+col_seam = 3;          // halves meet this far downhill of the tap's centre
 throat = 44.5;         // slot the tap body passes when the strip slides in; narrower than the collar
 
 /* [Print] */
@@ -199,7 +199,7 @@ module collar(seg) difference() {
             on_slope() translate([-50, -50, -plate_t + 0.2]) cube([100, 100, plate_t]);
         }
     }
-    // Groove under the flange for a bead of silicone, or water creeps under it.
+    // Groove under the flange: catches water that creeps in and leads it to the front.
     on_slope() translate([0, 0, -0.01]) difference() {
         cylinder(r = col_r - 1.2, h = 0.7, $fn = 128);
         translate([0, 0, -1]) cylinder(r = col_r - 3.4, h = 3, $fn = 128);

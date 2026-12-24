@@ -23,14 +23,16 @@ Design (v13, 9 pieces on 4 beds, no supports).
   The front is open underneath so the ledge can dry; the pieces lift off.
 - **Tap collar** (2 halves): cone round the tap body that parts the water. Sits
   in the strip's hole; the slot in front is narrower than the collar, so it
-  can't slide out. Needs a bead of mould-resistant silicone in its groove, at
-  its two seams and against the tap: simulated without, about 7 % of water poured straight at
-  it stayed behind (probably crept underneath); sealed, under 1 %.
+  can't slide out. Loose, no sealant (user): it diverts most of the water. In
+  simulation about 7 % of water poured straight at it stayed behind. A groove
+  under the flange is there to catch what creeps in and lead it to the front.
 - **End stoppers** (2): walls 8 mm above the strip at both ends (user), sliding
   down a dovetail over the strip's end.
 
-Fitting order: right strip (slides in from the front, slot round the tap),
-collar, middle strip, left strip, stoppers, sill cover.
+Taking apart (`remove.py` checks it): sill cover right then left, stoppers, left
+strip, middle strip, collar halves, all lifted by hand. Then the right strip:
+back edge up over the sill, tilted, and away from the tap toward the window. It
+needs the tap lever 40 mm clear of the steel. Fit in reverse.
 Build: `projects/sink-drain/release.sh v13` (exports, checks, 3MFs).
 
 ## Inputs (in `inputs/`)
@@ -60,7 +62,7 @@ Hand measurements win over the scan. Note which is which.
 | bowl starts to drop, at the chute | 40 | user (v11), from a list of choices | photo looks flatter. **To confirm on the left side**: the lip reaches 60 |
 | steel round the tap | 3 above the strip | read from the photo | **PLACEHOLDER**: strip clears it by 0.5 |
 | depth of the flat ledge the tap stands on | reaches ~110 from the sill face | guessed from the photo | **TO CONFIRM**: `lip2_x` must reach past it |
-| tap lever, lowest point above the steel | not known | | **TO CONFIRM**: strip is about 9 high at the front, collar up to about 25 |
+| tap lever, lowest point above the steel | not known | | **TO CONFIRM**: strip is about 9 high at the front, collar up to about 25; 40 needed (lever swung clear) to lift the right strip out |
 
 ## Constraints
 - Printer: Bambu Lab A1 (user, v11). Bed 255 x 255 x 255 (user)
@@ -72,6 +74,8 @@ Hand measurements win over the scan. Note which is which.
 - Splashes from washing up must run back into the sink, never into the gap (user, v11).
 - Sits loose (user). Must clear the tap.
 - No water past the outer ends; cover the strip and surrounds as much as possible (user).
+
+- Nothing fixed in place: it must come apart for cleaning underneath. Some water getting past is fine; divert as much as possible (user, v13).
 
 ## Fit log
 | Date | Version | Printed | Result / change |
@@ -92,3 +96,4 @@ Hand measurements win over the scan. Note which is which.
 | 2026-12-24 | v11 | not yet | Reworked from scratch. User: raise the sill cover's front 6 mm, angle the chute left, no stepped slopes, splashes overflow into the sink, longer front lip. Printed standing: sill cover in 2 pieces, 3 beds in all, left gutter 3.5°. Simulated only: 165 ml poured in at both far ends left through the chute. v10 files withdrawn. |
 | 2026-12-24 | v12 | not yet | User: simplify; water side of the strip on the print bed (no layer lines); stoppers at both ends. Gutter, chute and tap cover removed. Simulated only: water poured at both ends all ran off the front. No prints until the user is back at the printer (about a week). v11 files withdrawn. |
 | 2026-12-24 | v13 | not yet | User: no water may get to the tap, it goes mouldy. v12 emptied onto the flat ledge behind and right of the tap; the strip now runs over the ledge, with a two-part collar round the tap. Slope 20.5° -> 9° to clear the tap base. Sill cover's front raised 1.5 mm. v12 files withdrawn. |
+| 2026-12-24 | v13 | not yet | User: must stay loose and come apart for cleaning, needn't be watertight. Silicone dropped; collar halves open 0.8 mm wider than the tap (was 0.1). |
