@@ -10,7 +10,7 @@ In the photo, green is the part that sits on the window sill, red is the
 apron down to the sink, sloped toward the drainage point. Diagonals inside
 each shape show the fall from the corners to the lowest point.
 
-Design (v13, 9 pieces on 4 beds, no supports).
+Design (v14, 9 pieces on 4 beds, no supports).
 - **Sill cover** (2 pieces, 315 mm): level rib tops 16 mm above the sill,
   grooves falling 3.5° to a nose over the strip, end walls at both ends.
   Prints standing on its back edge, so the grooves have no stair-steps. The
@@ -18,10 +18,11 @@ Design (v13, 9 pieces on 4 beds, no supports).
 - **Strip** (3 pieces, joins at 200 and 387 mm): one flat 9° slope. Left of the
   tap it is a solid block ending 20 mm past the sink's edge, over the bowl.
   From 387 mm to the right end it runs on as a 2.6 mm plate on ribs, over the flat
-  steel ledge the tap stands on, to 110 mm from the sill face. 9° is the most the
+  steel ledge the tap stands on, to 128 mm from the sill face, past the ledge's edge. 9° is the most the
   6 mm tap base allows. Prints with the water side flat on the bed (user).
   The front is open underneath so the ledge can dry; the pieces lift off.
-- **Tap collar** (2 halves): cone round the tap body that parts the water. Sits
+- **Tap collar** (2 halves): cone round the tap body that parts the water; the
+  front half runs on to the lip and closes the slot. Sits
   in the strip's hole; the slot in front is narrower than the collar, so it
   can't slide out. Loose, no sealant (user): it diverts most of the water. In
   simulation about 7 % of water poured straight at it stayed behind. A groove
@@ -33,7 +34,7 @@ Taking apart (`remove.py` checks it): sill cover right then left, stoppers, left
 strip, middle strip, collar halves, all lifted by hand. Then the right strip:
 back edge up over the sill, tilted, and away from the tap toward the window. It
 needs the tap lever 40 mm clear of the steel. Fit in reverse.
-Build: `projects/sink-drain/release.sh v13` (exports, checks, 3MFs).
+Build: `projects/sink-drain/release.sh v14` (exports, checks, 3MFs).
 
 ## Inputs (in `inputs/`)
 | File | What it is |
@@ -61,8 +62,8 @@ Hand measurements win over the scan. Note which is which.
 | tap left edge from left wall | 395 | user (round 5) | tap centre at 420 |
 | bowl starts to drop, at the chute | 40 | user (v11), from a list of choices | photo looks flatter. **To confirm on the left side**: the lip reaches 60 |
 | steel round the tap | 3 above the strip | read from the photo | **PLACEHOLDER**: strip clears it by 0.5 |
-| depth of the flat ledge the tap stands on | reaches ~110 from the sill face | guessed from the photo | **TO CONFIRM**: `lip2_x` must reach past it |
-| tap lever, lowest point above the steel | not known | | **TO CONFIRM**: strip is about 9 high at the front, collar up to about 25; 40 needed (lever swung clear) to lift the right strip out |
+| front edge of the flat ledge the tap stands on | 114 at the tap, ~122 to the right | camera fit to the photo, ±5 or so | **ESTIMATE**, user away (v14): `lip2_x` 128 reaches past it |
+| tap lever, lowest point above the steel | roughly 50 | camera fit to the photo, weak | **ESTIMATE**: 40 needed to lift the right strip out |
 
 ## Constraints
 - Printer: Bambu Lab A1 (user, v11). Bed 255 x 255 x 255 (user)
@@ -97,3 +98,4 @@ Hand measurements win over the scan. Note which is which.
 | 2026-12-24 | v12 | not yet | User: simplify; water side of the strip on the print bed (no layer lines); stoppers at both ends. Gutter, chute and tap cover removed. Simulated only: water poured at both ends all ran off the front. No prints until the user is back at the printer (about a week). v11 files withdrawn. |
 | 2026-12-24 | v13 | not yet | User: no water may get to the tap, it goes mouldy. v12 emptied onto the flat ledge behind and right of the tap; the strip now runs over the ledge, with a two-part collar round the tap. Slope 20.5° -> 9° to clear the tap base. Sill cover's front raised 1.5 mm. v12 files withdrawn. |
 | 2026-12-24 | v13 | not yet | User: must stay loose and come apart for cleaning, needn't be watertight. Silicone dropped; collar halves open 0.8 mm wider than the tap (was 0.1). |
+| 2026-12-24 | v14 | not yet | User away, asked to work from guesses off the drawing. Camera fitted to the photo: ledge is deeper than guessed, so the strip runs to 128 mm (was 110) and the front collar half closes the slot. v13 files withdrawn. |

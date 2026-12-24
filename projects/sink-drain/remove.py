@@ -47,7 +47,8 @@ def side(y):
     return unary_union([shapely.Polygon(d[:, [0, 2]]).buffer(0) for d in s.discrete])
 
 
-room = unary_union([box(-120, -60, 0, 0), box(-1, -60, 40, -30), box(40, -60, 200, -27)])
+room = unary_union([box(-120, -60, 0, 0), box(-1, -60, 40, -30), box(40, -60, 122, -27),
+                     box(-140, 0, -120, 200)])
 # Side views: at a rib, beside the tap (its base only), and through its centre.
 half = np.sqrt(25**2 - 22.3**2)
 views = [(side(541.5), room), (side(420 + 22.6), unary_union([room, box(80 - half, -27, 80 + half, -21)])),
@@ -57,7 +58,7 @@ views = [(side(541.5), room), (side(420 + 22.6), unary_union([room, box(80 - hal
 def way_out(lever):
     """Search with the tap's lever `lever` mm above the steel, right of the tap."""
     vs = [(p, o) for p, o in
-          [*views, (side(460), unary_union([room, box(58, -27 + lever, 130, 90)]))]]
+          [*views, (side(460), unary_union([room, box(58, -27 + lever, 160, 90)]))]]
     for _, o in vs:
         shapely.prepare(o)
     seen, heap = {(0, 0, 0)}, [(0, 0, 0, 0)]
@@ -71,11 +72,11 @@ def way_out(lever):
 
     while heap:
         _, x, z, a = heapq.heappop(heap)
-        if x <= -56:
+        if x <= -76:
             return True
         for d in ((-2, 0, 0), (2, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 2), (0, 0, -2)):
             s = (x + d[0], z + d[1], a + d[2])
-            if s in seen or not (-60 <= s[0] <= 20 and -10 <= s[1] <= 60 and -40 <= s[2] <= 10):
+            if s in seen or not (-84 <= s[0] <= 20 and -10 <= s[1] <= 80 and -40 <= s[2] <= 10):
                 continue
             seen.add(s)
             if free(s):

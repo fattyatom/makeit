@@ -4,7 +4,8 @@
 //           standing on its back edge, so the grooves have no stair-steps.
 //   strip - one flat slope from under the sill cover's nose to a lip past the
 //           sink's edge, and right over the steel ledge past the tap (3 pieces). Prints with the water side on the bed.
-//   collar - two halves round the tap body, sitting in the strip's hole.
+//   collar - two halves round the tap body, sitting in the strip's hole; the
+//           front one also closes the slot. It prints standing on its front edge.
 //   stop  - end stoppers that slide onto the strip's two ends. Separate,
 //           because nothing may stand proud of a face that lies on the bed.
 //
@@ -35,7 +36,8 @@ rib_h = 4;             // rib height at the back; tops are level
 end_wall_h = 4;        // sill end walls above the rib tops
 end_wall_t = 2;
 lip_x = 60;            // user (v11): front lip this far from the sill face, 20 past the sink's edge
-lip2_x = 110;          // same from the tap to the right end: past the ledge the tap stands on. TO CONFIRM
+lip2_x = 128;          // same from the tap to the right end: past the ledge the tap stands on, whose edge the photo puts at 114-122 (camera fit, not measured)
+foot_x = 100;          // feet under the strip start here, on the ledge
 fall = 9;              // the strip's slope (deg); as steep as the tap base (6 high) allows
 back_z = -1;           // strip's back edge, just under the sill cover's nose
 plate_t = 2.6;         // strip's thickness over the ledge
@@ -57,6 +59,7 @@ tap_play = 0.6;        // collar to tap body, all round
 col_t = 1.8;           // collar wall in the strip's hole
 col_r = 29;            // collar's flange over the strip; covers the hole
 col_h = 8.5;           // collar height above the strip
+col_lap = 28.5;        // front half laps this far either side over the strip
 col_seam = 3;          // halves meet this far downhill of the tap's centre
 throat = 44.5;         // slot the tap body passes when the strip slides in; narrower than the collar
 
@@ -147,7 +150,7 @@ module sec_bowl() polygon([[xg0, z0], [base_x, z0], [base_x, under],
 module sec_ledge() let(g = lip2_x - 3.5) polygon([[xg0, z0], [base_x, z0], [base_x, below(base_x)],
     [g, below(g)], [g, below(g) + 1], [g + s60, below(g + s60)],
     [lip2_x, below(lip2_x)], [lip2_x, face(lip2_x)], [xg0, back_z]]);
-module rib(y) extrude_y(y, y + rib_t) let(e = lip2_x - 6) polygon([[base_x - 1, under + 3], [e - 6, under + 3], [e - 6, under],
+module rib(y) extrude_y(y, y + rib_t) let(e = foot_x + 6) polygon([[base_x - 1, under + 3], [e - 6, under + 3], [e - 6, under],
     [e, under], [e, below(e) + 0.5], [base_x - 1, below(base_x - 1) + 0.5]]);
 module strip_run() {
     extrude_y(ys0, joins[1]) sec_bowl();
@@ -187,23 +190,35 @@ module strip(seg) difference() {
 // A cone on the slope sheds water round the tap; a short wall below it sits
 // in the strip's hole. The front half can't slide out through the throat.
 module on_slope() translate([tap_x, tap_y, face(tap_x)]) rotate([0, fall, 0]) children();
+// The front half runs on to the lip as a low hip and plugs the slot.
+module cone() {
+    cylinder(r = col_r, h = 1, $fn = 128);
+    translate([0, 0, 0.99]) cylinder(r1 = col_r, r2 = col_ro + 1, h = col_h - 2, $fn = 128);
+    translate([0, 0, col_h - 1.02]) cylinder(r = col_ro + 1, h = 1.02, $fn = 128);
+}
 module collar(seg) difference() {
     union() {
-        on_slope() {
-            cylinder(r = col_r, h = 0.8, $fn = 128);
-            translate([0, 0, 0.79]) cylinder(r1 = col_r, r2 = col_ro + 1, h = col_h - 1.8, $fn = 128);
-            translate([0, 0, col_h - 1.02]) cylinder(r = col_ro + 1, h = 1.02, $fn = 128);
+        on_slope() if (seg == 0) cone(); else hull() {
+            cone();
+            translate([lip2_x - tap_x, -col_lap, 0]) cube([6, 2 * col_lap, 1]);
         }
         intersection() {
-            translate([tap_x, tap_y, z0]) cylinder(r = col_ro, h = 60, $fn = 128);
-            on_slope() translate([-50, -50, -plate_t + 0.2]) cube([100, 100, plate_t]);
+            translate([tap_x, tap_y, z0]) {
+                cylinder(r = col_ro, h = 60, $fn = 128);
+                if (seg == 1) translate([0, 0.25 - throat / 2, 0]) cube([80, throat - 0.5, 60]);
+            }
+            on_slope() translate([-50, -50, -plate_t + 0.2]) cube([150, 100, plate_t]);
         }
     }
+    translate([lip2_x, 0, -100]) cube([100, sill_length, 200]);
     // Groove under the flange: catches water that creeps in and leads it to the front.
     on_slope() translate([0, 0, -0.01]) difference() {
         cylinder(r = col_r - 1.2, h = 0.7, $fn = 128);
         translate([0, 0, -1]) cylinder(r = col_r - 3.4, h = 3, $fn = 128);
+        if (seg == 1) translate([0, -50, -1]) cube([100, 100, 3]);
     }
+    if (seg == 1) on_slope() for (m = [0, 1]) mirror([0, m, 0])
+        translate([-0.01, col_r - 3.4, -0.01]) cube([100, 2.2, 0.7]);
     translate([tap_x, tap_y, z0]) cylinder(r = col_ri, h = 80, $fn = 128);
     translate([tap_x + col_seam + (seg == 0 ? -clearance / 2 : clearance / 2 - 100), tap_y - 50, z0]) cube([100, 100, 80]);
 }
@@ -242,6 +257,7 @@ module body(p, s) keep_y(clip[0], clip[1]) {
 module print_piece(p, s) {
     if (p == "sill") translate([0, 0, -xb]) rotate([0, -90, 0]) body(p, s);
     else if (p == "strip") on_bed() body(p, s);
+    else if (p == "collar" && s == 1) translate([0, 0, lip2_x]) rotate([0, 90, 0]) body(p, s);
     else if (p == "collar") translate([0, 0, col_h]) rotate([180, 0, 0]) rotate([0, -fall, 0])
         translate([-tap_x, -tap_y, -face(tap_x)]) body(p, s);
     else if (s == 0) translate([0, 0, -clearance]) rotate([90, 0, 0]) body(p, s);

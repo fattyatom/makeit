@@ -1,6 +1,6 @@
 #!/bin/sh
 # Export every piece (installed: out/i-*.stl, on the bed: out/p-*.stl), check
-# them, and write the bed 3MFs. Usage: projects/sink-drain/release.sh v13
+# them, and write the bed 3MFs. Usage: projects/sink-drain/release.sh v14
 set -e
 cd "$(dirname "$0")"
 mkdir -p out print

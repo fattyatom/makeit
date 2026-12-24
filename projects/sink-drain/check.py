@@ -31,14 +31,14 @@ for a, b in combinations(KEYS, 2):
         print(f"CLASH {a} / {b}: {v:.1f} mm3")
 
 # The kitchen: sill, strip, sink edge (steel 3 mm up, taken as flat to
-# x=70 at the bowl and x=130 from the tap to the right), tap.
+# x=70 at the bowl and x=122 from the tap to the right), tap.
 def box(lo, hi):
     return trimesh.creation.box(bounds=[lo, hi])
 
 
 tap = trimesh.creation.cylinder(radius=25, segment=[[80, 420, -27], [80, 420, -21]], sections=96)
 room = {"sill": box([-120, 0, -30], [0, 630, 0]), "strip": box([0, 0, -33], [40, 630, -30]),
-        "steel": box([40, 0, -33], [70, 630, -27]), "ledge": box([40, 380, -33], [130, 630, -27]), "tap base": tap,
+        "steel": box([40, 0, -33], [70, 630, -27]), "ledge": box([40, 380, -33], [122, 630, -27]), "tap base": tap,
         "tap body": trimesh.creation.cylinder(radius=21.5, segment=[[80, 420, -27], [80, 420, 73]], sections=96)}
 for k, m in ms.items():
     for r, b in room.items():
@@ -53,7 +53,7 @@ def drain(keys, outlet_x, sources):
     and report the deepest pool, then follow drops from `sources`."""
     import heapq
     h = 0.5
-    xs = np.arange(-119.5, 112, h) if outlet_x < 20 else np.arange(0.55, 112, h)
+    xs = np.arange(-119.5, 130, h) if outlet_x < 20 else np.arange(0.55, 130, h)
     ys = np.arange(0.55, 629.6, h)
     tris = np.concatenate([ms[k].triangles for k in keys])
     z = np.full((len(xs), len(ys)), -np.inf)
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     from multiprocessing import Pool
     strips = ["strip-0", "strip-1", "strip-2", "collar-0", "collar-1", "stop-0", "stop-1"]
     jobs = [(["sill-0", "sill-1"], 7, [(-110, 20), (-110, 312)]),
-            (strips, 44, [(5, 14), (5, 100), (5, 199), (5, 386), (5, 389), (30, 400), (30, 420), (30, 440), (52, 421), (60, 455), (5, 500), (5, 615)])]
+            (strips, 44, [(5, 14), (5, 100), (5, 199), (5, 386), (5, 389), (30, 400), (30, 420), (30, 440), (52, 421), (60, 455), (112, 420), (5, 500), (5, 615)])]
     with Pool(2) as pool:
         for text in pool.starmap(drain, jobs):
             print(text)

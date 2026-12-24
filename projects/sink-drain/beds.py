@@ -14,7 +14,7 @@ BED, GAP = 255.0, 12.0
 PLATE_STRIDE = 256 * 1.2
 OUT = Path(__file__).parent / "out"
 PRINT = Path(__file__).parent / "print"
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "v13"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "v14"
 
 # Each bed: pieces placed left to right; a [list] is a column stacked front to back.
 # The sill cover stands on its back edge; the strip lies on its water side.
@@ -37,7 +37,7 @@ SETTINGS = {
     "sill": {"brim_type": "outer_only", "brim_width": "3", "outer_wall_speed": "100", "sparse_infill_density": "10%"},
     # 62 mm wide and flat on the bed.
     "strip": {"brim_type": "no_brim"},
-    "tap": {"brim_type": "outer_only", "brim_width": "3"},
+    "tap": {"brim_type": "outer_only", "brim_width": "5"},
     "stopper": {"brim_type": "no_brim"},
 }
 # Filament settings live in the filament preset, not per object, so they go
