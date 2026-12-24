@@ -10,23 +10,28 @@ In the photo, green is the part that sits on the window sill, red is the
 apron down to the sink, sloped toward the drainage point. Diagonals inside
 each shape show the fall from the corners to the lowest point.
 
-Design (v12, simplified: 7 pieces on 3 beds, no supports).
-- **Sill cover** (2 pieces, 315 mm): level rib tops 15 mm above the sill,
+Design (v13, 9 pieces on 4 beds, no supports).
+- **Sill cover** (2 pieces, 315 mm): level rib tops 16 mm above the sill,
   grooves falling 3.5° to a nose over the strip, end walls at both ends.
   Prints standing on its back edge, so the grooves have no stair-steps. The
   one join is a standing seam.
-- **Strip** (3 pieces, joins at 200 and 387 mm): one flat slope of 20.5° from under
-  the nose to a lip 20 mm past the sink's edge. No gutter, chute or tap cover.
-  Prints with the water side flat on the bed (user), so no layer lines there.
-  The left piece laps over the right one; a channel under the lap carries any
-  leak to the sink.
-- **End stoppers** (2): walls 8 mm above the strip at both ends (user). Separate,
-  because nothing can stand proud of a face on the bed. Each slides down a
-  dovetail over the strip's end; a flange covers the gap.
-- **Tap**: lip cut back to 5 mm past the sink's edge from 387 to 453 mm. Water
-  there lands on the steel behind the tap; the tap base is not covered.
+- **Strip** (3 pieces, joins at 200 and 387 mm): one flat 9° slope. Left of the
+  tap it is a solid block ending 20 mm past the sink's edge, over the bowl.
+  From 387 mm to the right end it runs on as a 2.6 mm plate on ribs, over the flat
+  steel ledge the tap stands on, to 110 mm from the sill face. 9° is the most the
+  6 mm tap base allows. Prints with the water side flat on the bed (user).
+  The front is open underneath so the ledge can dry; the pieces lift off.
+- **Tap collar** (2 halves): cone round the tap body that parts the water. Sits
+  in the strip's hole; the slot in front is narrower than the collar, so it
+  can't slide out. Needs a bead of mould-resistant silicone in its groove, at
+  its two seams and against the tap: simulated without, about 7 % of water poured straight at
+  it stayed behind (probably crept underneath); sealed, under 1 %.
+- **End stoppers** (2): walls 8 mm above the strip at both ends (user), sliding
+  down a dovetail over the strip's end.
 
-Build: `projects/sink-drain/release.sh v12` (exports, checks, 3MFs).
+Fitting order: right strip (slides in from the front, slot round the tap),
+collar, middle strip, left strip, stoppers, sill cover.
+Build: `projects/sink-drain/release.sh v13` (exports, checks, 3MFs).
 
 ## Inputs (in `inputs/`)
 | File | What it is |
@@ -53,7 +58,9 @@ Hand measurements win over the scan. Note which is which.
 | tap body diameter / height | 43 / 100 | user sketch | |
 | tap left edge from left wall | 395 | user (round 5) | tap centre at 420 |
 | bowl starts to drop, at the chute | 40 | user (v11), from a list of choices | photo looks flatter. **To confirm on the left side**: the lip reaches 60 |
-| steel round the tap | 3 above the strip | read from the photo | **PLACEHOLDER**: strip clears it by 0.5; to confirm whether water sits there |
+| steel round the tap | 3 above the strip | read from the photo | **PLACEHOLDER**: strip clears it by 0.5 |
+| depth of the flat ledge the tap stands on | reaches ~110 from the sill face | guessed from the photo | **TO CONFIRM**: `lip2_x` must reach past it |
+| tap lever, lowest point above the steel | not known | | **TO CONFIRM**: strip is about 9 high at the front, collar up to about 25 |
 
 ## Constraints
 - Printer: Bambu Lab A1 (user, v11). Bed 255 x 255 x 255 (user)
@@ -84,3 +91,4 @@ Hand measurements win over the scan. Note which is which.
 | 2026-10-26 | v10 | not yet | User: left gutter should be one continuous run to the chute; yellow/orange seam looked wrong. Single left gutter at 2.7° with a 3.1 mm tongue step at the joint; ridge and front slope continuous across it. Collector and spout moved onto the spout-end apron so the left run has one joint; the right piece laps into the collector instead (4.3°). v9 files withdrawn. |
 | 2026-12-24 | v11 | not yet | Reworked from scratch. User: raise the sill cover's front 6 mm, angle the chute left, no stepped slopes, splashes overflow into the sink, longer front lip. Printed standing: sill cover in 2 pieces, 3 beds in all, left gutter 3.5°. Simulated only: 165 ml poured in at both far ends left through the chute. v10 files withdrawn. |
 | 2026-12-24 | v12 | not yet | User: simplify; water side of the strip on the print bed (no layer lines); stoppers at both ends. Gutter, chute and tap cover removed. Simulated only: water poured at both ends all ran off the front. No prints until the user is back at the printer (about a week). v11 files withdrawn. |
+| 2026-12-24 | v13 | not yet | User: no water may get to the tap, it goes mouldy. v12 emptied onto the flat ledge behind and right of the tap; the strip now runs over the ledge, with a two-part collar round the tap. Slope 20.5° -> 9° to clear the tap base. Sill cover's front raised 1.5 mm. v12 files withdrawn. |

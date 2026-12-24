@@ -8,7 +8,7 @@ import numpy as np
 import trimesh
 
 OUT = Path(__file__).parent / "out"
-KEYS = ["sill-0", "sill-1", "strip-0", "strip-1", "strip-2", "stop-0", "stop-1"]
+KEYS = ["sill-0", "sill-1", "strip-0", "strip-1", "strip-2", "collar-0", "collar-1", "stop-0", "stop-1"]
 bad = 0
 ms = {k: trimesh.load(OUT / f"i-{k}.stl") for k in KEYS}
 for k, m in ms.items():
@@ -30,15 +30,15 @@ for a, b in combinations(KEYS, 2):
         bad += 1
         print(f"CLASH {a} / {b}: {v:.1f} mm3")
 
-# The kitchen: sill, strip, sink edge (steel 3 mm up, taken as flat for 30 mm
-# past the edge at the chute in case the bowl drops later than 40 mm), tap.
+# The kitchen: sill, strip, sink edge (steel 3 mm up, taken as flat to
+# x=70 at the bowl and x=130 from the tap to the right), tap.
 def box(lo, hi):
     return trimesh.creation.box(bounds=[lo, hi])
 
 
 tap = trimesh.creation.cylinder(radius=25, segment=[[80, 420, -27], [80, 420, -21]], sections=96)
 room = {"sill": box([-120, 0, -30], [0, 630, 0]), "strip": box([0, 0, -33], [40, 630, -30]),
-        "steel": box([40, 0, -33], [70, 630, -27]), "tap base": tap,
+        "steel": box([40, 0, -33], [70, 630, -27]), "ledge": box([40, 380, -33], [130, 630, -27]), "tap base": tap,
         "tap body": trimesh.creation.cylinder(radius=21.5, segment=[[80, 420, -27], [80, 420, 73]], sections=96)}
 for k, m in ms.items():
     for r, b in room.items():
@@ -53,7 +53,7 @@ def drain(keys, outlet_x, sources):
     and report the deepest pool, then follow drops from `sources`."""
     import heapq
     h = 0.5
-    xs = np.arange(-119.5, 102, h) if outlet_x < 20 else np.arange(0.55, 102, h)
+    xs = np.arange(-119.5, 112, h) if outlet_x < 20 else np.arange(0.55, 112, h)
     ys = np.arange(0.55, 629.6, h)
     tris = np.concatenate([ms[k].triangles for k in keys])
     z = np.full((len(xs), len(ys)), -np.inf)
@@ -75,7 +75,7 @@ def drain(keys, outlet_x, sources):
     fill, nxt, seen = z.copy(), {}, np.zeros(z.shape, bool)
     heap = []
     for i, j in zip(*np.nonzero(solid)):          # a cell on the open sink side
-        if xs[i] >= outlet_x and (i + 1 == len(xs) or not solid[i + 1, j]):
+        if xs[i] >= outlet_x and not solid[i + 1:, j].any():     # not the hole round the tap
             heapq.heappush(heap, (z[i, j], i, j))
             seen[i, j] = True
     while heap:
@@ -100,9 +100,9 @@ def drain(keys, outlet_x, sources):
 
 if __name__ == "__main__":
     from multiprocessing import Pool
-    strips = ["strip-0", "strip-1", "strip-2", "stop-0", "stop-1"]
+    strips = ["strip-0", "strip-1", "strip-2", "collar-0", "collar-1", "stop-0", "stop-1"]
     jobs = [(["sill-0", "sill-1"], 7, [(-110, 20), (-110, 312)]),
-            (strips, 44, [(5, 14), (5, 100), (5, 199), (5, 386), (5, 420), (5, 500), (5, 615)])]
+            (strips, 44, [(5, 14), (5, 100), (5, 199), (5, 386), (5, 389), (30, 400), (30, 420), (30, 440), (52, 421), (60, 455), (5, 500), (5, 615)])]
     with Pool(2) as pool:
         for text in pool.starmap(drain, jobs):
             print(text)

@@ -1,9 +1,10 @@
-// Sink drain v12: loose pieces that send water from the window sill straight
+// Sink drain v13: loose pieces that send water from the window sill straight
 // into the sink.
 //   sill  - ribbed cover on the sill (2 pieces, standing-seam join). Prints
 //           standing on its back edge, so the grooves have no stair-steps.
 //   strip - one flat slope from under the sill cover's nose to a lip past the
-//           sink's edge (3 pieces). Prints with the water side on the bed.
+//           sink's edge, and right over the steel ledge past the tap (3 pieces). Prints with the water side on the bed.
+//   collar - two halves round the tap body, sitting in the strip's hole.
 //   stop  - end stoppers that slide onto the strip's two ends. Separate,
 //           because nothing may stand proud of a face that lies on the bed.
 //
@@ -25,6 +26,7 @@ tap_body_h = 100;      // user sketch
 tap_left = 395;        // user: tap's left-most point from the left wall
 
 /* [Design] */
+front_raise = 1.5;     // sill cover's front edge raised, to clear the strip under its nose
 nose = 8;              // sill cover overhang past the sill's face
 nose_t = 3;            // its thickness
 groove_fall = 3.5;     // sill grooves, toward the sink (deg)
@@ -33,13 +35,15 @@ rib_h = 4;             // rib height at the back; tops are level
 end_wall_h = 4;        // sill end walls above the rib tops
 end_wall_t = 2;
 lip_x = 60;            // user (v11): front lip this far from the sill face, 20 past the sink's edge
-tap_x0 = 45;           // lip cut back to this beside the tap
-tap_room = 8;          // cut-back this far either side of the tap base
+lip2_x = 110;          // same from the tap to the right end: past the ledge the tap stands on. TO CONFIRM
+fall = 9;              // the strip's slope (deg); as steep as the tap base (6 high) allows
 back_z = -1;           // strip's back edge, just under the sill cover's nose
-lip_t = 3.2;           // lip thickness at the front
+plate_t = 2.6;         // strip's thickness over the ledge
+ribs = [389, 452, 540, 621];   // under it, each with a foot on the steel
+rib_t = 3;
 base_x = 39;           // block that fills the strip ends here
 rim_room = 0.5;        // clearance over the sink's edge
-joins = [200, 387];    // strip joins; the tap cut-back is all in the last piece
+joins = [200, 387];    // strip joins; the ledge and the tap are all in the last piece
 tongue_t = 2;          // join: the left piece laps over the right one
 chan_h = 2;            // and a channel under the lap carries leaks to the sink
 ledge = 4.1;           // reach of the channel's floor
@@ -49,9 +53,15 @@ flange_w = 7;          // stopper's flange over the strip
 flange_t = 1.2;
 key = [8, 12, 5];      // dovetail: neck, tail, length
 key_u = 22;            // its place down the slope
+tap_play = 0.6;        // collar to tap body, all round
+col_t = 1.8;           // collar wall in the strip's hole
+col_r = 29;            // collar's flange over the strip; covers the hole
+col_h = 8.5;           // collar height above the strip
+col_seam = 5;          // halves meet this far downhill of the tap's centre
+throat = 44.5;         // slot the tap body passes when the strip slides in; narrower than the collar
 
 /* [Print] */
-piece = "all";         // "sill" | "strip" | "stop" | "all"
+piece = "all";         // "sill" | "strip" | "collar" | "stop" | "all"
 segment = -1;          // -1 = every segment of the piece
 bed = 255;             // user
 clearance = 0.3;
@@ -68,7 +78,7 @@ module extrude_y(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude
 
 // ---------- sill cover ----------
 xb = -(sill_depth - clearance);
-function groove(x) = nose_t + (nose - x) * tan(groove_fall);
+function groove(x) = front_raise + nose_t + (nose - x) * tan(groove_fall);
 rib_top = groove(xb) + rib_h;
 sl0 = clearance;
 sl1 = sill_length - clearance;
@@ -81,8 +91,8 @@ drip = 0.8;
 assert(rib_count % 2 == 0, "the seam must land on a rib");
 
 module sill_slab(y0, y1, lift = 0) extrude_y(y0, y1) polygon([
-    [xb, 0], [nose - 1.2 - drip * s60, 0],
-    [nose - 1.2, -drip], [nose, -drip], [nose, groove(nose) + lift], [xb, groove(xb) + lift]]);
+    [xb, 0], [-2, 0], [-2, front_raise], [nose - 1.2 - drip * s60, front_raise],
+    [nose - 1.2, front_raise - drip], [nose, front_raise - drip], [nose, groove(nose) + lift], [xb, groove(xb) + lift]]);
 // Everything above the groove floor + dz, up to z.
 module above_floor(y0, y1, dz, z) extrude_y(y0, y1)
     polygon([[xb, groove(xb) + dz], [nose, groove(nose) + dz], [nose, z], [xb, z]]);
@@ -106,16 +116,19 @@ module sill(seg) {
 
 // ---------- strip ----------
 xg0 = clearance;
-front_top = under + lip_t;
-fall = atan((back_z - front_top) / (lip_x - xg0));
 function face(x) = back_z - (x - xg0) * tan(fall);
-notch = [tap_left - tap_room, tap_left + tap_base_d + tap_room];
+function below(x) = face(x) - plate_t / cos(fall);
+col_ri = tap_body_d / 2 + tap_play;
+col_ro = col_ri + col_t;
+hole_r = col_ro + 0.25;
 ys0 = clearance + stop_t + key_gap / 2;      // strip ends, inside the stoppers
 ys1 = sill_length - clearance - stop_t - key_gap / 2;
 echo(str("strip falls ", fall, " deg, rib tops ", rib_top, " mm"));
-assert(joins[1] <= notch[0], "tap cut-back crosses a join");
-assert(tap_gap - tap_x0 >= 5, "strip reaches the tap");
-assert(face(nose) < -drip - 2, "sill cover's nose touches the strip");
+assert(joins[1] <= tap_left - 5, "the tap cuts into the join");
+assert(below(tap_gap + tap_base_d) >= z0 + rim_h + tap_base_h + 0.4, "strip touches the tap base");
+assert(lip2_x >= tap_gap + tap_base_d + 5, "lip must reach past the tap base");
+assert(throat > tap_body_d + 1 && throat < 2 * sqrt(pow(col_ro, 2) - pow(col_seam, 2)), "throat must pass the tap but hold the collar");
+assert(face(nose) < front_raise - drip - 2.4, "sill cover's nose too close to the strip");
 
 // Face frame: u down the slope from the back edge, y, d = depth below the
 // water side. In the print d is up.
@@ -123,15 +136,32 @@ module in_face() multmatrix([[cos(fall), 0, -sin(fall), xg0], [0, 1, 0, 0],
     [-sin(fall), 0, -cos(fall), back_z], [0, 0, 0, 1]]) children();
 module on_bed() multmatrix([[cos(fall), 0, -sin(fall), 0], [0, -1, 0, 0],
     [-sin(fall), 0, -cos(fall), 0], [0, 0, 0, 1]]) translate([-xg0, 0, -back_z]) children();
-module in_face_yd() in_face() rotate([90, 0, 90]) translate([0, 0, -20]) linear_extrude(120) children();
+module in_face_yd() in_face() rotate([90, 0, 90]) translate([0, 0, -20]) linear_extrude(160) children();
 
-module section(f, groove = true) polygon(concat([[xg0, z0], [base_x, z0], [base_x, under]],
-    groove ? [[f - 3.5, under], [f - 3.5, under + 1], [f - 3.5 + s60, under]] : [],
-    [[f, under], [f, face(f)], [xg0, back_z]]));
+// Left of the tap: a solid block, over the sink's edge into the bowl.
+module sec_bowl() polygon([[xg0, z0], [base_x, z0], [base_x, under],
+    [lip_x - 3.5, under], [lip_x - 3.5, under + 1], [lip_x - 3.5 + s60, under],
+    [lip_x, under], [lip_x, face(lip_x)], [xg0, back_z]]);
+// From the tap to the right: the same slope as a plate over the ledge, open
+// at the front so the steel under it can dry.
+module sec_ledge() let(g = lip2_x - 3.5) polygon([[xg0, z0], [base_x, z0], [base_x, below(base_x)],
+    [g, below(g)], [g, below(g) + 1], [g + s60, below(g + s60)],
+    [lip2_x, below(lip2_x)], [lip2_x, face(lip2_x)], [xg0, back_z]]);
+module rib(y) extrude_y(y, y + rib_t) let(e = lip2_x - 6) polygon([[base_x - 1, under + 3], [e - 6, under + 3], [e - 6, under],
+    [e, under], [e, below(e) + 0.5], [base_x - 1, below(base_x - 1) + 0.5]]);
 module strip_run() {
-    extrude_y(ys0, notch[0]) section(lip_x);
-    extrude_y(notch[0] - 0.01, notch[1] + 0.01) section(tap_x0);
-    extrude_y(notch[1], ys1) section(lip_x);
+    extrude_y(ys0, joins[1]) sec_bowl();
+    difference() {
+        union() {
+            extrude_y(joins[1] - 0.01, ys1) sec_ledge();
+            for (y = ribs) rib(y);
+        }
+        translate([tap_x, tap_y, z0]) {
+            cylinder(r = hole_r, h = 60, $fn = 128);
+            translate([0, -throat / 2, 0]) cube([60, throat, 60]);
+            cylinder(r = tap_base_d / 2 + 0.5, h = rim_h + tap_base_h + 0.4, $fn = 96);
+        }
+    }
 }
 // Joins, in (y, d). The left piece laps over the right one; the channel
 // between them follows the slope and opens under the lip, over the sink.
@@ -153,19 +183,44 @@ module strip(seg) difference() {
     if (seg == 2) in_face() translate([key_u, ys1, -1]) linear_extrude(60) mirror([0, 1]) dovetail(key_gap);
 }
 
+// ---------- tap collar ----------
+// A cone on the slope sheds water round the tap; a short wall below it sits
+// in the strip's hole. The front half can't slide out through the throat.
+module on_slope() translate([tap_x, tap_y, face(tap_x)]) rotate([0, fall, 0]) children();
+module collar(seg) difference() {
+    union() {
+        on_slope() {
+            cylinder(r = col_r, h = 0.8, $fn = 128);
+            translate([0, 0, 0.79]) cylinder(r1 = col_r, r2 = col_ro + 1, h = col_h - 1.8, $fn = 128);
+            translate([0, 0, col_h - 1.02]) cylinder(r = col_ro + 1, h = 1.02, $fn = 128);
+        }
+        intersection() {
+            translate([tap_x, tap_y, z0]) cylinder(r = col_ro, h = 60, $fn = 128);
+            on_slope() translate([-50, -50, -plate_t + 0.2]) cube([100, 100, plate_t]);
+        }
+    }
+    // Groove under the flange for a bead of silicone, or water creeps under it.
+    on_slope() translate([0, 0, -0.01]) difference() {
+        cylinder(r = col_r - 1.2, h = 0.7, $fn = 128);
+        translate([0, 0, -1]) cylinder(r = col_r - 3.4, h = 3, $fn = 128);
+    }
+    translate([tap_x, tap_y, z0]) cylinder(r = col_ri, h = 80, $fn = 128);
+    translate([tap_x + col_seam + (seg == 0 ? -clearance / 2 : clearance / 2 - 100), tap_y - 50, z0]) cube([100, 100, 80]);
+}
+
 // ---------- end stoppers ----------
-module stop_left() {
+module stop_left(lip) {
     ya = clearance;
     // Plate: closes the strip's end; its wall starts clear of the sill cover's nose.
-    extrude_y(ya, ya + stop_t) polygon([[xg0, z0], [base_x, z0], [base_x, under], [lip_x, under],
-        [lip_x, face(lip_x) + stop_h], [nose + 0.6, face(nose + 0.6) + stop_h], [nose + 0.6, -drip - 0.4], [xg0, back_z]]);
+    extrude_y(ya, ya + stop_t) polygon([[xg0, z0], [base_x, z0], [base_x, under], [lip, under],
+        [lip, face(lip) + stop_h], [nose + 0.6, face(nose + 0.6) + stop_h], [nose + 0.6, front_raise - drip - 0.4], [xg0, back_z]]);
     intersection() {
-        in_face() translate([0, ya, -flange_t]) cube([100, stop_t + flange_w, flange_t - 0.05]);
-        translate([3, 0, -50]) cube([lip_x - 3, 20, 100]);
+        in_face() translate([0, ya, -flange_t]) cube([140, stop_t + flange_w, flange_t - 0.05]);
+        translate([3, 0, -50]) cube([lip - 3, 20, 100]);
     }
     in_face() translate([key_u, ya + stop_t, -0.5]) linear_extrude(13) dovetail(0);
 }
-module stop(seg) if (seg == 0) stop_left(); else translate([0, sill_length, 0]) mirror([0, 1, 0]) stop_left();
+module stop(seg) if (seg == 0) stop_left(lip_x); else translate([0, sill_length, 0]) mirror([0, 1, 0]) stop_left(lip2_x);
 
 // ---------- previews and placing ----------
 module context() {
@@ -181,21 +236,25 @@ module context() {
 module body(p, s) keep_y(clip[0], clip[1]) {
     if (p == "sill") sill(s);
     else if (p == "strip") strip(s);
+    else if (p == "collar") collar(s);
     else stop(s);
 }
 module print_piece(p, s) {
     if (p == "sill") translate([0, 0, -xb]) rotate([0, -90, 0]) body(p, s);
     else if (p == "strip") on_bed() body(p, s);
+    else if (p == "collar") translate([0, 0, col_h]) rotate([180, 0, 0]) rotate([0, -fall, 0])
+        translate([-tap_x, -tap_y, -face(tap_x)]) body(p, s);
     else if (s == 0) translate([0, 0, -clearance]) rotate([90, 0, 0]) body(p, s);
     else translate([0, 0, sill_length - clearance]) rotate([-90, 0, 0]) body(p, s);
 }
 
-todo = [for (p = piece == "all" ? ["sill", "strip", "stop"] : [piece])
+todo = [for (p = piece == "all" ? ["sill", "strip", "collar", "stop"] : [piece])
     for (s = segment >= 0 ? [segment] : [0 : p == "strip" ? 2 : 1]) [p, s]];
-colors = [["CornflowerBlue", "SteelBlue"], ["Gold", "Orange", "Gold"], ["MediumSeaGreen", "SeaGreen"]];
+function col(p, s) = p == "sill" ? ["CornflowerBlue", "SteelBlue"][s] : p == "strip" ? ["Gold", "Orange", "Gold"][s]
+    : p == "collar" ? ["Tomato", "Salmon"][s] : ["MediumSeaGreen", "SeaGreen"][s];
 if (orient == "print")
     for (i = [0 : len(todo) - 1]) translate([i * 80, 0, 0]) print_piece(todo[i][0], todo[i][1]);
 else {
     %context();
-    for (t = todo) color(colors[t[0] == "sill" ? 0 : t[0] == "strip" ? 1 : 2][t[1]]) body(t[0], t[1]);
+    for (t = todo) color(col(t[0], t[1])) body(t[0], t[1]);
 }
